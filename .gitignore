@@ -1,0 +1,7 @@
+.venv/
+.claude/
+data/*.parquet
+data/*.pkl
+data/games.csv
+previews/
+__pycache__/

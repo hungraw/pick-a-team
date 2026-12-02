@@ -1,0 +1,26 @@
+2001: Philadelphia 76ers, Milwaukee Bucks, Los Angeles Lakers, San Antonio Spurs
+2002: New Jersey Nets, Boston Celtics, Los Angeles Lakers, Sacramento Kings
+2003: New Jersey Nets, Detroit Pistons, San Antonio Spurs, Dallas Mavericks
+2004: Detroit Pistons, Indiana Pacers, Los Angeles Lakers, Minnesota Timberwolves
+2005: Detroit Pistons, Miami Heat, San Antonio Spurs, Phoenix Suns
+2006: Miami Heat, Detroit Pistons, Dallas Mavericks, Phoenix Suns
+2007: Cleveland Cavaliers, Detroit Pistons, San Antonio Spurs, Utah Jazz
+2008: Boston Celtics, Detroit Pistons, Los Angeles Lakers, San Antonio Spurs
+2009: Orlando Magic, Cleveland Cavaliers, Los Angeles Lakers, Denver Nuggets
+2010: Boston Celtics, Orlando Magic, Los Angeles Lakers, Phoenix Suns
+2011: Miami Heat, Chicago Bulls, Dallas Mavericks, Oklahoma City Thunder
+2012: Miami Heat, Boston Celtics, Oklahoma City Thunder, San Antonio Spurs
+2013: Miami Heat, Indiana Pacers, San Antonio Spurs, Memphis Grizzlies
+2014: Miami Heat, Indiana Pacers, San Antonio Spurs, Oklahoma City Thunder
+2015: Cleveland Cavaliers, Atlanta Hawks, Golden State Warriors, Houston Rockets
+2016: Cleveland Cavaliers, Toronto Raptors, Golden State Warriors, Oklahoma City Thunder
+2017: Cleveland Cavaliers, Boston Celtics, Golden State Warriors, San Antonio Spurs
+2018: Cleveland Cavaliers, Boston Celtics, Golden State Warriors, Houston Rockets
+2019: Toronto Raptors, Milwaukee Bucks, Golden State Warriors, Portland Trail Blazers
+2020: Miami Heat, Boston Celtics, Los Angeles Lakers, Denver Nuggets
+2021: Milwaukee Bucks, Atlanta Hawks, Phoenix Suns, Los Angeles Clippers
+2022: Boston Celtics, Miami Heat, Golden State Warriors, Dallas Mavericks
+2023: Miami Heat, Boston Celtics, Denver Nuggets, Los Angeles Lakers
+2024: Boston Celtics, Indiana Pacers, Dallas Mavericks, Minnesota Timberwolves
+2025: Indiana Pacers, New York Knicks, Oklahoma City Thunder, Minnesota Timberwolves
+2026: New York Knicks, Cleveland Cavaliers, San Antonio Spurs, Oklahoma City Thunder

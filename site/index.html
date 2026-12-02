@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pick a Team</title>
+<meta name="description" content="You are five years old. Pick a team. 154 teams, five leagues, and one worst pick.">
+<meta property="og:title" content="Pick a Team">
+<meta property="og:description" content="You are five years old. Pick a team. One of these 154 is the worst pick.">
+<meta property="og:image" content="og.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M4 4h24v16a8 8 0 0 1-8 8H4z' fill='%23fff' stroke='%23102a54' stroke-width='3'/><path d='M28 20h-8v8' fill='none' stroke='%23102a54' stroke-width='3'/></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap">
+<link rel="stylesheet" href="style.css">
+<section id="pick">
+  <header aria-live="polite">
+    <h1 id="h">You are five years old. Pick a <i>team</i>.</h1>
+    <p id="p">You keep it for life.</p>
+    <div id="acts"><button id="go" hidden></button><button id="skip">Skip to the worst pick</button></div>
+  </header>
+  <div id="wall"></div>
+</section>
+<main id="life" hidden>
+  <section>
+    <h2>So here is your life as a Cowboys <i>fan</i>.</h2>
+    <p class="lead">You were five in 2000. Each line is Dallas's chance of winning the last game of that season, from kickoff to the end. <span id="vs"></span></p>
+    <ol id="years"></ol>
+  </section>
+  <section>
+    <h2>Six great seasons. <i>Nothing</i>.</h2>
+    <p class="lead">Teams that won 12 or more games since 2000. A filled square is a season that reached the last four. Other teams got there 57% of the time. The Cowboys went 0 for 6, and the Eagles went 6 for 6.</p>
+    <div id="twelve"></div>
+  </section>
+  <section class="how">
+    <h2>How this was <i>counted</i></h2>
+    <p>“Last four” means the conference championships in the NFL, the conference finals in the NBA, NHL and MLS, and the league championship series in MLB. MLS called them semifinals before 2003. Every league has this round, so it can be compared fairly. No scores or weights were made up.</p>
+    <p>All 154 current teams are included, from each league's 2000 season to its latest finished one. “Won more than they lost” is total regular-season wins against losses, with overtime losses counted as losses and ties left out of the comparison. NBA and NHL seasons start in the fall of 2000. MLS win records start in 2003, and its trips start in 2000. Moved teams keep their history.</p>
+    <p>For the 12-win chart, only NFL teams with five or more such seasons are drawn. The 57% covers every team except Dallas, 125 seasons in all. NFL seasons had 16 games until 2020 and 17 after.</p>
+    <p>Sources: <a href="https://github.com/nflverse/nflverse-data">nflverse</a> (NFL games, play by play and win chances), <a href="https://www.espn.com/nba/standings">ESPN</a> (NBA and MLS standings, logos), <a href="https://statsapi.mlb.com">MLB</a>, <a href="https://www.nhl.com">NHL</a>, and Wikipedia for the <a href="https://en.wikipedia.org/wiki/NBA_conference_finals">NBA</a> and <a href="https://en.wikipedia.org/wiki/MLS_Cup_Playoffs">MLS</a> late rounds.</p>
+    <p>A fan project. Not connected to any team or league. Logos belong to their owners. <a href="https://github.com/hungraw/pick-a-team">Code on GitHub</a>.</p>
+    <button id="again">Pick again</button>
+  </section>
+</main>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</html>
