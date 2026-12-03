@@ -267,7 +267,7 @@ const SCRIBBLE = '<svg class="scribble" viewBox="0 0 100 100"><path pathLength="
 
 async function three() {
   const n = byName('Nashville SC'), c = byName('Charlotte FC');
-  const ls = await scene('Three teams <i>left</i>.', ['They <u>win</u> more than they <u>lose</u>.', 'They never reached the last four.'],
+  const ls = await scene('Three teams <i>left</i>.', ['They <u>win</u> more than they <u>lose</u>.', 'Yet they never reached the last four.'],
     voice('They just got here. How long have we been waiting?', 'Yours just got here. <b>One</b> has waited since 2000.', '<b>Two</b> just got here. <b>One</b> has waited since 2000.'));
   if (done) return;
   regroup([n, dallas, c], innerWidth < 760 ? 92 : 170, 1300);
@@ -319,7 +319,7 @@ async function finish() {
   dallas.el.className = '';
   dallas.el.firstChild.src = 'cowboys.webp';
   dallas.el.style.setProperty('--t', '0deg');
-  const ls = await scene('The worst pick is the Dallas <i>Cowboys</i>.', ['26 seasons.', 'More wins than losses.', 'Never in the last four.', '<u>No other team of 154</u> can say that.'],
+  const ls = await scene('The worst pick is the Dallas <i>Cowboys</i>.', ['26 seasons.', 'More wins than losses.', 'Never in the last four.', 'No other team of 154 can say that.'],
     mine === dallas ? 'I was five. I liked the star.' : 'Good thing you did not pick the star.');
   regroup([dallas], Math.min(wall.clientWidth, wall.clientHeight) * .86, 1800);
   await wait(1500);
@@ -463,7 +463,13 @@ addEventListener('keydown', (e) => {
   e.preventDefault();
   if (!gliding) go(dir);
 });
-addEventListener('scroll', reelsMove, { passive: true });
+let idle;
+function guide() {
+  $('down').classList.remove('on');
+  clearTimeout(idle);
+  if (!$('life').hidden && scrollY < document.documentElement.scrollHeight - innerHeight * 1.5) idle = setTimeout(() => $('down').classList.add('on'), scrollY <= $('one').offsetTop + 4 ? 1200 : 3000);
+}
+addEventListener('scroll', () => { reelsMove(); guide(); }, { passive: true });
 
 // music starts on the first click, as browsers only allow sound after one
 const song = new Audio('dreaming.mp3');

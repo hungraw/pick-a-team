@@ -76,8 +76,11 @@ nav{position:fixed!important}
  #pick{padding:0 12px 12px;min-height:560px}nav{inset:10px 12px auto}#skip,#sound{font-size:14px;margin-right:14px}#go{font-size:18px;padding:14px 22px;margin-top:0}
  header{height:270px;padding:62px 0 0}#p{margin-top:6px;font-size:16px}#v{font-size:19px}
  .note{width:112px;margin-left:-56px;font-size:17px}button{padding:11px 16px}
- .said{left:14px;font-size:14px}#hint{top:58px;font-size:13px}
+ .said{left:auto;right:14px;bottom:auto;top:16px;font-size:14px}#hint{top:58px;font-size:13px}
  .row{grid-template-columns:38px 1fr 64px;gap:4px 10px;padding:8px 0}.row div{grid-column:2/4;grid-row:2;flex-wrap:wrap;gap:3px}.row i{width:15px;height:15px;border-radius:3px}.row img{width:36px;height:36px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}svg .draw{clip-path:none}}
 
+#down{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:7;pointer-events:none;color:#fff;mix-blend-mode:difference;opacity:0;transition:opacity .3s;font-size:16px;text-align:center}#down.on{opacity:.85}
+#down svg{display:block;width:26px;margin:2px auto 0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;animation:nod 1.4s ease-in-out infinite}@keyframes nod{50%{transform:translateY(5px)}}
+@media(prefers-reduced-motion:reduce){#down svg{animation:none}}
