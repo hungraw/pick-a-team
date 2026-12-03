@@ -46,6 +46,7 @@ const PART_TWO = [
   ['black', 0, '', 'Delete the app. Give away the jersey.', 'Learn pottery. Meet people.'],
   ['black', 0, '', 'You are <i>free</i>.', ''],
   ['black', 0, '', '…', ''],
+  ['black', 0, '', '2026.', 'A new season. You are not watching. You promised.'],
   ['dawn', 0, '', 'What time is the game?', ''],
 ];
 // the last game, by seconds played
