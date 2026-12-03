@@ -69,7 +69,7 @@ function crumble(t) {
   for (let i = 0; i < 196; i++) {
     if (px[i * 4 + 3] < 90 || i % 2) continue;
     const x = i % 14, y = i / 14 | 0;
-    bits.push({ x: x0 + x * cell, y: y0 + y * cell, vx: 14 + Math.random() * 46, vy: -8 - Math.random() * 34, s: cell * (.35 + Math.random() * .6), t: -x / 14 * .35, life: .7 + Math.random() * .7, c: `rgb(${px[i * 4]},${px[i * 4 + 1]},${px[i * 4 + 2]})` });
+    bits.push({ x: x0 + x * cell, y: y0 + y * cell, vx: 14 + Math.random() * 46, vy: -8 - Math.random() * 34, s: cell * (.35 + Math.random() * .6), t: -x / 14 * .35, life: .5 + Math.random() * .5, c: `rgb(${px[i * 4]},${px[i * 4 + 1]},${px[i * 4 + 2]})` });
   }
   if (!dusting) { dusting = true; tick = performance.now(); requestAnimationFrame(blow); }
 }
@@ -104,7 +104,7 @@ function write(h, p, v) {
 async function scene(h, p, v) {
   const was = done;
   document.querySelectorAll('header .line').forEach((l) => l.classList.remove('on'));
-  await wait(500);
+  await wait(320);
   // skipped while waiting: this scene is over
   if (done !== was) return new Promise(() => {});
   return write(h, p, v);
@@ -214,10 +214,10 @@ async function losers() {
   for (const t of TEAMS) t.el.className = '';
   const [h, v] = await scene('Goodbye, every team that lost as much as it <i>won</i>.', '', any(SAID.losers));
   show(h);
-  await wait(2200);
+  await wait(1200);
   if (done) return;
   v.classList.add('slow'); show(v);
-  if (await remove(order.filter((t) => !t.won), (i) => Math.max(24, 190 - i * 14))) return;
+  if (await remove(order.filter((t) => !t.won), (i) => Math.max(20, 130 - i * 11))) return;
   await wait(1800);
   if (done) return;
   await asked('Next');
@@ -225,7 +225,7 @@ async function losers() {
   const ls = await scene(`${good.length} winning teams <i>left</i>.`, '', voice(any(SAID.usUp), `${the(mine)} are still here. ${any(SAID.up)}`, `${the(mine)} are gone. ${any(SAID.gone)}`));
   if (done) return;
   show(ls[0]);
-  await regroup(good, 110, 1500);
+  await regroup(good, 110, 1100);
   await wait(500);
   if (done) return;
   show(ls[1]);
@@ -235,16 +235,16 @@ async function losers() {
 
 async function reached() {
   next();
-  const [h, p, v, w] = await scene('Goodbye, every team that reached the last <i>four</i>.', 'Once since 2000 is enough to leave.',
+  const [h, v, w] = await scene('Goodbye, every team that reached the last <i>four</i>.', '',
     [voice(any(SAID.usWait), mine.four.length ? any(SAID.soon) : any(SAID.usWait).replace(/We |we /g, 'Yours ').replace('Our turn', 'Your turn').replace('Yours are', 'Yours is'), any(SAID.late)),
       voice('Why are we still on the wall?', 'Look who is still on the wall.', 'Look who is still on the wall.')]);
-  for (const [l, ms] of [[h, 1900], [p, 1900], [v, 1500]]) {
+  for (const [l, ms] of [[h, 900], [v, 600]]) {
     if (done) return;
     show(l);
     await wait(ms);
   }
   const go = left.filter((t) => t.four.length).sort((a, b) => b.four.length - a.four.length);
-  if (await remove(go, (i, n) => n - i < 9 ? 130 + (9 - n + i) * 70 : Math.max(34, 170 - i * 12))) return;
+  if (await remove(go, (i, n) => n - i < 9 ? 100 + (9 - n + i) * 55 : Math.max(26, 120 - i * 10))) return;
   await wait(2000);
   if (done) return;
   show(w);
@@ -264,12 +264,12 @@ const SCRIBBLE = '<svg class="scribble" viewBox="0 0 100 100"><path pathLength="
 
 async function three() {
   const n = byName('Nashville SC'), c = byName('Charlotte FC');
-  const ls = await scene('Three teams <i>left</i>.', ['They win more than they lose.', 'They never reached the last four.'],
-    voice('They just got here. How long have we been waiting?', 'Yours just got here. One has waited since 2000.', 'Two just got here. One has waited since 2000.'));
+  const ls = await scene('Three teams <i>left</i>.', ['They <u>win</u> more than they <u>lose</u>.', 'They never reached the last four.'],
+    voice('They just got here. How long have we been waiting?', 'Yours just got here. <b>One</b> has waited since 2000.', '<b>Two</b> just got here. <b>One</b> has waited since 2000.'));
   if (done) return;
-  regroup([n, dallas, c], innerWidth < 760 ? 92 : 170, 1800);
+  regroup([n, dallas, c], innerWidth < 760 ? 92 : 170, 1300);
   await wait(900);
-  for (const [l, ms] of [[ls[0], 1900], [ls[1], 2000], [ls[2], 2300]]) {
+  for (const [l, ms] of [[ls[0], 1500], [ls[1], 1700], [ls[2], 1900]]) {
     if (done) return;
     show(l);
     await wait(ms);
@@ -286,25 +286,27 @@ async function three() {
   if (done) return;
   next('Oh no', async () => {
     next();
+    volume(0, 1.5);
     document.querySelectorAll('.note').forEach((x) => x.classList.add('off'));
     document.querySelectorAll('header .line').forEach((l) => l.classList.remove('on'));
     await wait(900);
     crumble(n);
-    await wait(1300);
+    await wait(1100);
     crumble(c);
-    await wait(2600);
+    await wait(2200);
     if (!done) finish();
   });
 }
 function note(t, text) {
   const d = document.createElement('div');
   d.className = 'note';
-  d.innerHTML = `<svg viewBox="0 0 52 66"><path pathLength="100" d="M22 2C38 16 12 30 27 60M15 48L27 61L38 46"/></svg><span>${text}</span>`;
+  d.innerHTML = text;
   t.el.append(d);
 }
 
 async function finish() {
   done = true; mode = 'busy';
+  volume(1, 4);
   document.documentElement.classList.remove('intro');
   $('skip').hidden = true;
   next();
@@ -313,9 +315,9 @@ async function finish() {
   dallas.el.className = '';
   dallas.el.firstChild.src = 'cowboys.webp';
   dallas.el.style.setProperty('--t', '0deg');
-  const ls = await scene('The worst pick is the Dallas <i>Cowboys</i>.', ['26 seasons.', 'More wins than losses.', 'Never in the last four.', 'No other team of 154 can say that.'],
+  const ls = await scene('The worst pick is the Dallas <i>Cowboys</i>.', ['26 seasons.', 'More wins than losses.', 'Never in the last four.', '<u>No other team of 154</u> can say that.'],
     mine === dallas ? 'I was five. I liked the star.' : 'Good thing you did not pick the star.');
-  regroup([dallas], Math.min(wall.clientWidth, wall.clientHeight) * .86, 2400);
+  regroup([dallas], Math.min(wall.clientWidth, wall.clientHeight) * .86, 1800);
   await wait(1500);
   buildLife();
   for (const [l, ms] of [[ls[0], 2200], [ls[1], 1300], [ls[2], 1500], [ls[3], 1700], [ls[4], 2200], [ls[5], 1800]]) { show(l); await wait(ms); }
@@ -332,9 +334,9 @@ async function intro() {
   h.innerHTML = `<span class="film">You are five years old.</span><br><span id="typed">&nbsp;</span>`;
   const y = innerHeight / 2 - h.getBoundingClientRect().top - h.offsetHeight / 2;
   h.style.transform = `translateY(${y}px)`;
-  await pause(500);
+  await pause(900);
   h.firstChild.classList.add('on');
-  await pause(1500);
+  await pause(950);
   const typed = $('typed');
   typed.className = 'caret'; typed.innerHTML = '&#8203;';
   await pause(250);
@@ -356,6 +358,54 @@ async function intro() {
   write(HELLO, 'You keep it for life.').forEach((l) => { l.style.transition = 'none'; show(l); });
   mode = 'choose';
 }
+
+// magnetic scroll: stop between two screens and it finishes the move; inside a long one it rolls freely
+let was = 0, way = 1, rest, held = false;
+function magnet() {
+  if ($('life').hidden || held) return;
+  const y = scrollY, H = innerHeight;
+  for (const e of document.querySelectorAll('#life section, .end')) {
+    const top = e.getBoundingClientRect().top + y;
+    if (y > top - H + 4 && y < top - 4) return scrollTo({ top: way > 0 ? top : top - H, behavior: calm ? 'auto' : 'smooth' });
+  }
+}
+addEventListener('scroll', () => {
+  if (Math.abs(scrollY - was) > 1) way = scrollY > was ? 1 : -1;
+  was = scrollY;
+  clearTimeout(rest);
+  rest = setTimeout(magnet, 110);
+}, { passive: true });
+addEventListener('touchstart', () => { held = true; }, { passive: true });
+addEventListener('touchend', () => { held = false; clearTimeout(rest); rest = setTimeout(magnet, 110); }, { passive: true });
+
+// music starts on the first click, as browsers only allow sound after one
+const song = new Audio('dreaming.mp3');
+song.loop = true;
+let audio, gain, muted = false, level = .7;
+function volume(v, secs) {
+  level = v;
+  if (!gain) return;
+  const t = audio.currentTime;
+  gain.gain.cancelScheduledValues(t);
+  gain.gain.setValueAtTime(gain.gain.value, t);
+  gain.gain.linearRampToValueAtTime(v, t + secs);
+}
+addEventListener('click', () => {
+  if (audio) return;
+  audio = new AudioContext();
+  gain = audio.createGain();
+  gain.gain.value = 0;
+  audio.createMediaElementSource(song).connect(gain).connect(audio.destination);
+  if (!muted) song.play().catch(() => {});
+  volume(level, 3);
+}, true);
+$('sound').onclick = (e) => {
+  e.stopPropagation();
+  muted = !muted;
+  $('sound').textContent = muted ? 'Music on' : 'Music off';
+  if (muted) song.pause(); else song.play().catch(() => {});
+};
+document.addEventListener('visibilitychange', () => { if (document.hidden) song.pause(); else if (audio && !muted) song.play().catch(() => {}); });
 
 const STORY = {
   2006: ['The dropped snap', 'A short, easy kick to take the lead with 1:19 left. The holder, Tony Romo, drops the ball. Seattle wins by one.'],
