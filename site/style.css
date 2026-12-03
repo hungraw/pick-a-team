@@ -10,13 +10,15 @@ button{font:600 16px Helvetica,Arial,sans-serif;border:0;border-radius:8px;backg
 button:hover{background:#1c4079}
 a{color:inherit}
 #pick{overflow:hidden;position:relative;height:100svh;min-height:600px;display:flex;flex-direction:column;padding:0 28px 18px;transition:background 1.1s}
-nav{position:absolute;inset:22px 28px auto;display:flex;justify-content:space-between;align-items:flex-start;z-index:6;pointer-events:none}nav button{pointer-events:auto}
-#skip{background:none;color:var(--soft);font-weight:400;padding:10px 0}#skip:hover{color:var(--ink)}
-#go{margin-left:auto;font-size:19px;padding:17px 28px;border-radius:10px;box-shadow:0 6px 18px #102a5440}
+nav{position:absolute;inset:12px 28px auto;display:flex;justify-content:space-between;align-items:flex-start;z-index:6;pointer-events:none}nav button{pointer-events:auto}
+#skip{background:none;color:var(--soft);font-weight:400;padding:0;font-size:15px}#skip:hover{color:var(--ink)}
+#go{margin-left:auto;font-size:23px;padding:22px 38px;border-radius:12px;margin-top:8px;box-shadow:0 6px 18px #102a5440}
 header{text-align:center;height:246px;display:flex;flex-direction:column;justify-content:center;padding:0 230px;flex:none}
 h1{font-size:clamp(31px,4vw,54px);transition:color 1.1s}
-#p,#v{text-wrap:balance}#p{color:var(--soft);margin-top:10px}#v{font:italic 22px/1.3 Newsreader,Georgia,serif;margin-top:6px}#v:empty{display:none}#v span{display:block;margin-top:4px}
-.say{animation:say .5s ease-out}@keyframes say{from{opacity:0;filter:blur(6px)}}
+#p,#v{text-wrap:balance}#p{color:var(--soft);margin-top:10px}#v{font:italic 22px/1.3 Newsreader,Georgia,serif;margin-top:6px}#v:empty{display:none}
+header{transition:transform 1.2s cubic-bezier(.25,.9,.25,1)}
+.line{display:inline-block;opacity:0;filter:blur(7px);transition:opacity .45s,filter .45s}.line.on{opacity:1;filter:none;transition:opacity 1s ease-out,filter 1s ease-out}.line.slow.on{transition-duration:2.6s}
+#v .line{display:block;margin-top:3px}
 #wall{flex:1;display:grid;grid-template-columns:repeat(var(--c),var(--w));grid-auto-rows:var(--s);justify-content:center;align-content:center;min-height:0}
 #wall button{all:unset;cursor:pointer;position:relative}
 #wall img{position:absolute;inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);object-fit:contain;transform:rotate(var(--t));transition:transform .25s cubic-bezier(.2,.9,.3,1),opacity .25s;filter:drop-shadow(0 1px 1px #102a5440)}
@@ -28,10 +30,12 @@ h1{font-size:clamp(31px,4vw,54px);transition:color 1.1s}
 #dust{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8}
 .note{position:absolute;top:100%;left:50%;width:250px;margin-left:-125px;text-align:center;font:italic 21px/1.25 Newsreader,Georgia,serif}
 .note svg{display:block;width:52px;height:66px;margin:4px auto 6px;overflow:visible}.note path{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100;animation:ink .9s ease-out both}
-.note span{animation:say .6s .6s ease-out both}.note.b path{animation-delay:.7s}.note.b span{animation-delay:1.3s}
+.note span{animation:rise .9s .6s ease-out both}.note{transition:opacity .7s}.note.off{opacity:0}@keyframes rise{from{opacity:0;filter:blur(5px)}}
+.scribble{position:absolute;left:50%;top:50%;width:calc(var(--s)*1.45);height:calc(var(--s)*1.45);transform:translate(-50%,-50%) rotate(-8deg);overflow:visible;pointer-events:none}.scribble path{fill:none;stroke:#d3261c;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:100;animation:ink 1.1s cubic-bezier(.5,.1,.3,1) both}
 @keyframes ink{from{stroke-dashoffset:100}}
 .intro #pick{background:#0b0d12}.intro h1{color:#f8f7f3}.intro #p,.intro nav,.intro #wall{visibility:hidden}
-.flick span{opacity:0}
+.film{opacity:0}.film.on{animation:film .522s steps(1) forwards}
+@keyframes film{0%{opacity:1;filter:blur(5px)}8%{opacity:.2;filter:blur(2px)}16%{opacity:.9;filter:blur(1.5px)}24%{opacity:.5;filter:blur(.5px)}32%{opacity:1;filter:none}92%{opacity:.8}100%{opacity:1}}
 .caret::after{content:"";display:inline-block;width:3px;height:.8em;margin-left:.06em;background:currentColor;animation:blink .9s steps(1) infinite}@keyframes blink{50%{opacity:0}}
 #life{background:var(--paper)}
 #life section{max-width:1080px;margin:auto;padding:88px 28px 40px}
@@ -56,7 +60,7 @@ svg .draw{clip-path:inset(-20px 100% -20px 0);transition:clip-path 1.8s cubic-be
 .row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .how p{max-width:68ch;margin:18px 0;font-size:16px}.how{padding-bottom:90px!important}
 @media(max-width:760px){
- #pick{padding:0 12px 12px;min-height:560px}nav{inset:10px 12px auto;align-items:center}#skip{font-size:14px;text-align:left}#go{font-size:16px;padding:13px 18px}
+ #pick{padding:0 12px 12px;min-height:560px}nav{inset:10px 12px auto}#skip{font-size:14px;text-align:left}#go{font-size:18px;padding:14px 22px;margin-top:0}
  header{height:270px;padding:62px 0 0}#p{margin-top:6px;font-size:16px}#v{font-size:19px}
  .note{width:112px;margin-left:-56px;font-size:17px}.note svg{height:46px}button{padding:11px 16px}
  #life section{padding:60px 18px 24px}

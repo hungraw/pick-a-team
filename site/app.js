@@ -31,6 +31,8 @@ function fit() {
   }
   if (n === 3) { c = 3; size = Math.min(w / 3, h); }
   size = Math.min(size, cap);
+  const slack = Math.max(0, h - Math.ceil(n / c) * size) / 2;
+  document.querySelector('header').style.transform = `translateY(${Math.min(slack / 2, 70)}px)`;
   wall.style.setProperty('--c', c);
   wall.style.setProperty('--s', `${size}px`);
   wall.style.setProperty('--w', `${Math.min(w / c, n === 3 ? 250 : size * 1.12)}px`);
@@ -89,15 +91,34 @@ function blow(now) {
   if (bits.length) requestAnimationFrame(blow); else dusting = false;
 }
 
-function say(h, p, v = '') {
-  for (const [id, text] of [['h', h], ['p', p], ['v', v]]) {
-    if (text == null || $(id).innerHTML === text) continue;
-    $(id).innerHTML = text;
-    $(id).classList.remove('say'); void $(id).offsetWidth; $(id).classList.add('say');
-  }
+// Words: a scene is written hidden, then each line is shown on its own beat.
+let sceneNo = 0;
+const lines = (x) => [x].flat().filter(Boolean).map((t) => `<span class="line">${t}</span>`).join(' ');
+function write(h, p, v) {
+  sceneNo++;
+  $('h').innerHTML = `<span class="line">${h}</span>`;
+  $('p').innerHTML = lines(p);
+  $('v').innerHTML = lines(v);
+  return [...document.querySelectorAll('header .line')];
 }
-function add(text) {
-  $('v').insertAdjacentHTML('beforeend', `<span class="say">${text}</span>`);
+async function scene(h, p, v) {
+  const was = done;
+  document.querySelectorAll('header .line').forEach((l) => l.classList.remove('on'));
+  await wait(500);
+  // skipped while waiting: this scene is over
+  if (done !== was) return new Promise(() => {});
+  return write(h, p, v);
+}
+const show = (l) => l && l.classList.add('on');
+// show lines one after another; false if another scene took over
+async function beats(ls, gap) {
+  const n = sceneNo;
+  for (const l of ls) {
+    show(l);
+    await wait(gap);
+    if (n !== sceneNo) return false;
+  }
+  return true;
 }
 function next(label, fn) {
   $('go').hidden = !label;
@@ -105,37 +126,55 @@ function next(label, fn) {
   $('go').onclick = (e) => { e.stopPropagation(); fn(); };
 }
 const asked = (label) => new Promise((r) => next(label, () => { next(); r(); }));
+const any = (list) => list[Math.random() * list.length | 0];
 const times = (n) => n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`;
 const the = (t) => t.lg === 'MLS' ? t.n : `The ${t.n}`;
 // the inner voice: one line if you picked Dallas, one if your team is still up, one if it has gone
-const voice = (ours, up, out) => mine === dallas ? ours : mine.el.className === 'gone' ? out : up;
+const voice = (ours, up, out) => mine === dallas ? ours : mine.gone ? out : up;
 const HELLO = 'You are five years old.<br>Pick a <i>team</i>.';
+
+const SAID = {
+  lots: ['So this is what happy feels like.', 'You have no idea how lucky you are.', 'You will think every fan lives like this.', 'You got spoiled, and you know it.'],
+  some: ['Not every year. But you remember each one.', 'You can still name the year, the game, the sofa you sat on.', 'Enough to keep you. That is all it takes.', 'It hurt sometimes. It was worth it.'],
+  few: ['You will tell everyone about it forever.', 'One good spring can last a whole life.', 'You still have the T-shirt.', 'You were there. Nobody can take that.'],
+  none: ['Sad. But somehow, not the saddest.', 'It hurts. Believe it or not, it can hurt more.', 'You have it bad. Someone has it worse.', 'A long wait. Not the longest.'],
+  star: ['It has a star on it. This is the one.', 'Everyone on TV says this is the best team.', 'They won three titles in the nineties. More are coming.', 'Grandma likes them too.'],
+  losers: ['Their fans knew. Nobody ever told them “this is our year”.', 'Bad teams are honest. They never promise you anything.', 'Nobody gets their hopes up here. There is peace in that.', 'You cannot fall far when you never climbed.'],
+  gone: ['Honestly, you got off easy.', 'No more hope. No more heartbreak.', 'You can have your weekends back.', 'They never broke your heart. They just bored it.', 'You expected nothing, and they delivered.', 'You learned early. That is a gift.', 'At least it was quick.', 'You will be fine. Someone here will not.', 'They lied to you less than most.', 'Nobody ever teased you about them at dinner.', 'Losing is easier when you see it coming.', 'You can stop checking the score now.', 'Walk away. Do not look back.', 'It was never going to be this year. You knew.'],
+  up: ['See? You knew they were good.', 'Good pick. So far.', 'You can breathe. For now.', 'Being good feels safe, does it not?', 'You always believed in them.', 'Told you. You have an eye for this.'],
+  usUp: ['And we are one of them. See? I knew we were good.', 'And look. There we are. Told you.', 'We win more than we lose. This is our year.'],
+  usWait: ['We will go any second now.', 'Here it comes. Our turn.', 'Watch. We are next.'],
+  soon: ['Yours goes too. This is the good way to leave.', 'Say goodbye to yours. They made it.', 'Yours will go. Smile, you got there.'],
+  late: ['Yours is gone already. Keep watching.', 'You are out of this. Someone is not.'],
+};
 
 function pick(t) {
   mine = t; mode = 'picked';
   for (const x of TEAMS) x.el.className = x === t ? 'mine' : 'dim';
   const n = t.four.length;
-  if (t === dallas) say('You picked the Dallas <i>Cowboys</i>.', 'America’s Team. What could go wrong?', 'It has a star on it. This is the one.');
-  else say(n ? `${the(t)} reached the last four <i>${times(n)}</i>.` : `${the(t)} <i>never</i> reached the last four.`,
-    `Since ${t.from_ > (t.lg === 'MLS' ? 2003 : 2000) ? `joining in ${t.from_}` : '2000'}. The last four is the round before the final.`,
-    n > 5 ? 'So this is what happy feels like.' : n > 2 ? 'Not every year. But you remember each one.' : n ? 'You will tell everyone about it forever.' : 'Sad. But somehow, not the saddest.');
-  next('Find the worst pick', losers);
+  const ls = t === dallas ? write('You picked the Dallas <i>Cowboys</i>.', 'America’s Team. What could go wrong?', any(SAID.star))
+    : write(n ? `${the(t)} reached the last four <i>${times(n)}</i>.` : `${the(t)} <i>never</i> reached the last four.`,
+      `Since ${t.from_ > (t.lg === 'MLS' ? 2003 : 2000) ? `joining in ${t.from_}` : '2000'}. The last four is the round before the final.`,
+      any(n > 5 ? SAID.lots : n > 2 ? SAID.some : n ? SAID.few : SAID.none));
+  beats(ls, 260);
+  next('Pick', losers);
 }
 function unpick() {
   mode = 'choose';
   for (const x of TEAMS) x.el.className = '';
-  say(HELLO, 'You keep it for life.');
+  write(HELLO, 'You keep it for life.').forEach(show);
   next();
 }
 $('pick').onclick = () => mode === 'picked' && unpick();
 
-async function remove(list) {
-  for (const t of list) {
+// pace(i, n): how long to wait before the next one goes
+async function remove(list, pace) {
+  for (const [i, t] of list.entries()) {
     if (done) return true;
+    t.gone = true;
     crumble(t);
-    await wait(30);
+    await wait(pace(i, list.length));
   }
-  await wait(1200);
   return done;
 }
 
@@ -143,112 +182,148 @@ async function losers() {
   mode = 'busy'; wall.className = 'busy';
   next();
   for (const t of TEAMS) t.el.className = '';
-  say('Goodbye, every team that lost as much as it <i>won</i>.', '', 'Their fans knew. Nobody ever told them “this is our year”.');
-  await wait(1400);
-  if (await remove(order.filter((t) => !t.won))) return;
+  const [h, v] = await scene('Goodbye, every team that lost as much as it <i>won</i>.', '', any(SAID.losers));
+  show(h);
+  await wait(2200);
+  if (done) return;
+  v.classList.add('slow'); show(v);
+  if (await remove(order.filter((t) => !t.won), (i) => Math.max(24, 190 - i * 14))) return;
+  await wait(1800);
+  if (done) return;
   await asked('Next');
   const good = order.filter((t) => t.won);
-  say(`${good.length} winning teams <i>left</i>.`, '', voice('And we are one of them. See? I knew we were good.',
-    `${the(mine)} are still here. See? You knew they were good.`, `${the(mine)} are gone. Honestly, you got off easy.`));
-  await regroup(good, 110);
+  const ls = await scene(`${good.length} winning teams <i>left</i>.`, '', voice(any(SAID.usUp), `${the(mine)} are still here. ${any(SAID.up)}`, `${the(mine)} are gone. ${any(SAID.gone)}`));
   if (done) return;
-  next('Keep going', reached);
+  show(ls[0]);
+  await regroup(good, 110, 1500);
+  await wait(500);
+  if (done) return;
+  show(ls[1]);
+  await wait(1700);
+  if (!done) next('Keep going', reached);
 }
 
 async function reached() {
   next();
-  say('Goodbye, every team that reached the last <i>four</i>.', 'Just once since 2000 is enough to leave.', voice('We will go any second now.',
-    mine.four.length ? 'Yours goes too. This is the good way to leave.' : 'Yours will go any second now.', 'Yours is gone already. Keep watching.'));
-  await wait(1600);
+  const [h, p, v, w] = await scene('Goodbye, every team that reached the last <i>four</i>.', 'Once since 2000 is enough to leave.',
+    [voice(any(SAID.usWait), mine.four.length ? any(SAID.soon) : any(SAID.usWait).replace(/We |we /g, 'Yours ').replace('Our turn', 'Your turn').replace('Yours are', 'Yours is'), any(SAID.late)),
+      voice('Why are we still on the wall?', 'Look who is still on the wall.', 'Look who is still on the wall.')]);
+  for (const [l, ms] of [[h, 1900], [p, 1900], [v, 1500]]) {
+    if (done) return;
+    show(l);
+    await wait(ms);
+  }
   const go = left.filter((t) => t.four.length).sort((a, b) => b.four.length - a.four.length);
-  if (await remove(go.slice(0, -14))) return;
-  add(voice('Any second now.', 'Any second now.', 'Look who is still on the wall.'));
-  if (await remove(go.slice(-14))) return;
-  await asked('Next');
-  say('Three teams <i>left</i>.', 'They win more than they lose. They never reached the last four.', voice('Wait. Why are we still here?', 'Wait. Why is yours still here?', 'Yours got out. Look who did not.'));
-  await regroup([byName('Nashville SC'), dallas, byName('Charlotte FC')], innerWidth < 760 ? 92 : 170, 1400);
+  if (await remove(go, (i, n) => n - i < 9 ? 130 + (9 - n + i) * 70 : Math.max(34, 170 - i * 12))) return;
+  await wait(2000);
   if (done) return;
-  wall.classList.add('three');
+  show(w);
+  await wait(1000);
+  for (const t of left.filter((t) => !t.gone)) {
+    if (done) return;
+    t.el.insertAdjacentHTML('beforeend', SCRIBBLE);
+    await wait(750);
+  }
   await wait(900);
   if (done) return;
-  note(byName('Nashville SC'), 'First season: 2020. Still a baby.', '');
-  note(byName('Charlotte FC'), 'First season: 2022. Even younger.', 'b');
-  await wait(3600);
+  await asked('Next');
+  document.querySelectorAll('.scribble').forEach((x) => x.remove());
+  three();
+}
+const SCRIBBLE = '<svg class="scribble" viewBox="0 0 100 100"><path pathLength="100" d="M78 14C49 -9 4 8 3 45C2 84 33 103 64 95C97 86 108 47 86 21C63 -3 20 4 9 38C-2 74 25 102 60 99C95 95 104 60 94 34C83 8 41 -4 17 17C-1 35 1 68 16 83"/></svg>';
+
+async function three() {
+  const n = byName('Nashville SC'), c = byName('Charlotte FC');
+  const ls = await scene('Three teams <i>left</i>.', ['They win more than they lose.', 'They never reached the last four.'],
+    voice('They just got here. How long have we been waiting?', 'Yours just got here. One has waited since 2000.', 'Two just got here. One has waited since 2000.'));
   if (done) return;
-  add(voice('They just got here. How long have we been waiting?', 'Yours just got here. One has waited since 2000.', 'Two just got here. One has waited since 2000.'));
+  regroup([n, dallas, c], innerWidth < 760 ? 92 : 170, 1800);
+  await wait(900);
+  for (const [l, ms] of [[ls[0], 1900], [ls[1], 2000], [ls[2], 2300]]) {
+    if (done) return;
+    show(l);
+    await wait(ms);
+  }
+  if (done) return;
+  note(n, 'First season: 2020.<br>Still a baby.');
+  await wait(1900);
+  if (done) return;
+  note(c, 'First season: 2022.<br>Even younger.');
+  await wait(2300);
+  if (done) return;
+  show(ls[3]);
+  await wait(2200);
+  if (done) return;
   next('Oh no', async () => {
     next();
-    document.querySelectorAll('.note').forEach((n) => n.remove());
-    crumble(byName('Nashville SC')); crumble(byName('Charlotte FC'));
-    await wait(1100);
+    document.querySelectorAll('.note').forEach((x) => x.classList.add('off'));
+    document.querySelectorAll('header .line').forEach((l) => l.classList.remove('on'));
+    await wait(900);
+    crumble(n);
+    await wait(1300);
+    crumble(c);
+    await wait(2600);
     if (!done) finish();
   });
 }
-function note(t, text, cls) {
+function note(t, text) {
   const d = document.createElement('div');
-  d.className = `note ${cls}`;
+  d.className = 'note';
   d.innerHTML = `<svg viewBox="0 0 52 66"><path pathLength="100" d="M22 2C38 16 12 30 27 60M15 48L27 61L38 46"/></svg><span>${text}</span>`;
   t.el.append(d);
 }
 
-function finish() {
+async function finish() {
   done = true; mode = 'busy';
   document.documentElement.classList.remove('intro');
   $('skip').hidden = true;
-  document.querySelectorAll('.note').forEach((n) => n.remove());
+  next();
+  document.querySelectorAll('.note,.scribble').forEach((x) => x.remove());
   wall.className = 'busy';
   dallas.el.className = '';
   dallas.el.firstChild.src = 'cowboys.webp';
   dallas.el.style.setProperty('--t', '0deg');
-  regroup([dallas], Math.min(wall.clientWidth, wall.clientHeight) * .86, 1300);
-  say('The worst pick is the Dallas <i>Cowboys</i>.', '26 seasons, more wins than losses, never in the last four. No other team of 154 can say that.', mine === dallas ? 'I was five. I liked the star.' : 'Good thing you did not pick the star.');
+  const ls = await scene('The worst pick is the Dallas <i>Cowboys</i>.', ['26 seasons.', 'More wins than losses.', 'Never in the last four.', 'No other team of 154 can say that.'],
+    mine === dallas ? 'I was five. I liked the star.' : 'Good thing you did not pick the star.');
+  regroup([dallas], Math.min(wall.clientWidth, wall.clientHeight) * .86, 2400);
+  await wait(1500);
   buildLife();
-  $('life').hidden = false;
-  next('Live it year by year', () => $('life').scrollIntoView());
+  for (const [l, ms] of [[ls[0], 2200], [ls[1], 1300], [ls[2], 1500], [ls[3], 1700], [ls[4], 2200], [ls[5], 1800]]) { show(l); await wait(ms); }
+  next('Live it year by year', () => { $('life').hidden = false; $('life').scrollIntoView(); });
 }
 $('skip').onclick = (e) => { e.stopPropagation(); finish(); };
 $('again').onclick = () => { scrollTo(0, 0); location.href = './'; };
-
-// each letter blinks on and off at 24 frames a second, in random order, until it stays
-function flicker(letters) {
-  for (const l of letters) {
-    const start = Math.random() * 13 | 0, frames = Array(start).fill(0);
-    for (let k = 0, n = 2 + Math.random() * 2; k < n; k++) frames.push(.35 + Math.random() * .65, 0, ...(Math.random() < .5 ? [0] : []));
-    frames.push(1);
-    l.animate(frames.map((o, i) => ({ opacity: o, offset: i / (frames.length - 1), easing: 'steps(1, end)' })), { duration: frames.length * 42, fill: 'forwards' });
-  }
-}
 
 async function intro() {
   const h = $('h'), root = document.documentElement;
   let hurry = false;
   $('pick').addEventListener('pointerdown', () => { hurry = true; }, { once: true });
   const pause = (ms) => hurry ? 0 : wait(ms);
-  h.innerHTML = `<span class="flick">${[...'You are five years old.'].map((ch) => `<span>${ch}</span>`).join('')}</span><br><span id="typed">&nbsp;</span>`;
+  h.innerHTML = `<span class="film">You are five years old.</span><br><span id="typed">&nbsp;</span>`;
   const y = innerHeight / 2 - h.getBoundingClientRect().top - h.offsetHeight / 2;
   h.style.transform = `translateY(${y}px)`;
   await pause(900);
-  flicker([...h.firstChild.children]);
-  await pause(2300);
+  h.firstChild.classList.add('on');
+  await pause(2500);
   const typed = $('typed');
   typed.className = 'caret'; typed.innerHTML = '&#8203;';
-  await pause(500);
+  await pause(250);
   let out = '';
   for (const ch of 'Pick a team.') {
     out += ch;
     typed.innerHTML = out.length > 7 ? `Pick a <i>${out.slice(7, 11)}</i>${out.slice(11)}` : out;
-    await pause(95);
+    await pause(45);
   }
-  await pause(900);
+  await pause(650);
   typed.className = '';
   h.style.transform = '';
   h.animate([{ transform: `translateY(${y}px)` }, { transform: 'none' }], { duration: calm ? 1 : 1100, easing: 'cubic-bezier(.6,0,.15,1)' });
   root.classList.remove('intro');
   if (!calm) order.forEach((t, i) => t.el.animate([{ opacity: 0, transform: 'scale(1.9) rotate(20deg)' }, { opacity: 1, transform: 'none' }],
-    { duration: 380, delay: 650 + (i * 41 % order.length) * 11, easing: 'cubic-bezier(.2,.9,.3,1.2)', fill: 'backwards' }));
+    { duration: 380, delay: 500 + (i * 41 % order.length) * 6, easing: 'cubic-bezier(.2,.9,.3,1.2)', fill: 'backwards' }));
   await wait(1200);
   if (done) return;
-  h.innerHTML = HELLO;
+  write(HELLO, 'You keep it for life.').forEach((l) => { l.style.transition = 'none'; show(l); });
   mode = 'choose';
 }
 
