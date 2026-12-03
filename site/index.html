@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="intro">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pick a Team</title>
@@ -11,13 +11,15 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap">
 <link rel="stylesheet" href="style.css">
 <section id="pick">
+  <nav><button id="skip">Skip to the worst pick</button><button id="go" hidden></button></nav>
   <header aria-live="polite">
-    <h1 id="h">You are five years old. Pick a <i>team</i>.</h1>
+    <h1 id="h">You are five years old.<br>Pick a <i>team</i>.</h1>
     <p id="p">You keep it for life.</p>
-    <div id="acts"><button id="go" hidden></button><button id="skip">Skip to the worst pick</button></div>
+    <p id="v"></p>
   </header>
   <div id="wall"></div>
 </section>
+<canvas id="dust"></canvas>
 <main id="life" hidden>
   <section>
     <h2>So here is your life as a Cowboys <i>fan</i>.</h2>
