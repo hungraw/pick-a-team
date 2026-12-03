@@ -434,27 +434,30 @@ function go(dir) {
   const to = dir > 0 ? list.find((s) => s > y + 4) : list.findLast((s) => s < y - 4);
   if (to !== undefined) glide(to);
 }
-let lastWheel = 0, force = 0, fresh = 0;
+// One swipe, one step. A swipe ends when the wheel goes quiet; its fading tail never counts as another.
+let lastWheel = 0, pushed = 0, used = false, moved = 0, recent = [];
 addEventListener('wheel', (e) => {
   if ($('life').hidden || e.ctrlKey) return;
   const now = performance.now(), d = e.deltaY * (e.deltaMode ? 40 : 1), dir = Math.sign(d), size = Math.abs(d);
-  // the tail of a swipe keeps sending smaller and smaller moves: only a pause or a harder push is a new swipe
-  const swipe = now - lastWheel > 140 || (size > force * 1.7 && size > 12 && now - fresh > 350);
-  lastWheel = now;
-  force = Math.max(size, force * .9);
+  const usual = recent.reduce((a, b) => a + b, 0) / (recent.length || 1);
+  const again = used && now - moved > 800 && size > 40 && size > usual * 2.5 && dir === Math.sign(pushed);
+  if (now - lastWheel > 180 || again) { pushed = 0; used = false; recent = []; }
+  if (size >= 4) { lastWheel = now; recent = [...recent.slice(-5), size]; }
   if (gliding) return e.preventDefault();
   const zone = roll(scrollY);
   if (zone) {
     const top = zone.offsetTop, end = top + zone.offsetHeight - innerHeight, atEnd = dir > 0 ? scrollY >= end - 2 : scrollY <= top + 2;
     if (!atEnd) {
-      if (scrollY + d > end || scrollY + d < top) { e.preventDefault(); scrollTo({ top: dir > 0 ? end : top, behavior: 'instant' }); fresh = now; }
+      if (scrollY + d > end || scrollY + d < top) { e.preventDefault(); scrollTo({ top: dir > 0 ? end : top, behavior: 'instant' }); used = true; moved = now; }
       return;
     }
   }
   e.preventDefault();
-  if (!swipe || !dir) return;
-  force = size; fresh = now;
-  go(dir);
+  if (used) return;
+  pushed += d;
+  if (Math.abs(pushed) < 24) return;
+  used = true; moved = now;
+  go(Math.sign(pushed));
 }, { passive: false });
 addEventListener('keydown', (e) => {
   const dir = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 }[e.key];
@@ -524,9 +527,14 @@ function stage(el) {
       return v;
     },
     say(label, big, small) {
-      q('.words').innerHTML = `${label ? `<b>${label}</b>` : ''}<h2>${big}</h2>${small ? `<p>${small}</p>` : ''}`;
+      q('.words').innerHTML = `${label ? `<b>${label}</b>` : ''}<h2>${big}</h2>${small ? `<p>${twoLines(small)}</p>` : ''}`;
     },
   };
+}
+// break between sentences, at the point nearest the middle
+function twoLines(t) {
+  const at = [...t.matchAll(/[.?!”] (?=[A-Z“<])/g)].map((m) => m.index + 1).sort((a, b) => Math.abs(a - t.length / 2) - Math.abs(b - t.length / 2))[0];
+  return at ? `${t.slice(0, at)}<br>${t.slice(at + 1)}` : t;
 }
 const curve = (s) => [...s.wp.filter(([x]) => x < 3600), [3600, s.us > s.th ? 1 : 0]];
 function reel(id, beats) {
@@ -543,9 +551,10 @@ function reel(id, beats) {
     st.say(label, big, small);
     if (s && other.four.includes(y)) st.words.insertAdjacentHTML('beforeend', `<small><img src="logos/${other.img}" alt="">Meanwhile, the ${other.n.split(' ').pop()} reached the last four.</small>`);
     const years = new Set(beats.slice(0, i + 1).filter((b) => b[2]).map((b) => b[2])).size;
-    st.said.textContent = years ? `“This is our year” said: ${years} ${years === 1 ? 'time' : 'times'}` : '';
-    st.box.classList.toggle('rides', !!s || !i && el.id === 'one');
-    if (!i) st.draw([[0, .5], [3600, .5]], 0);
+    st.said.textContent = years ? `“This is our year” count: ${years}` : '';
+    // before a game the star waits at the start of the line
+    st.box.classList.toggle('rides', el.id === 'one');
+    if (!s) st.draw([[0, .5], [3600, .5]], 0);
     if (el.id === 'two') volume(mood === 'dawn' ? .9 : 0, 2);
     else volume(DARK.includes(mood) ? .45 : .7, 2);
     if (s) {

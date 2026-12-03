@@ -84,3 +84,4 @@ nav{position:fixed!important}
 #down{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:7;pointer-events:none;color:#fff;mix-blend-mode:difference;opacity:0;transition:opacity .3s;font-size:16px;text-align:center}#down.on{opacity:.85}
 #down svg{display:block;width:26px;margin:2px auto 0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;animation:nod 1.4s ease-in-out infinite}@keyframes nod{50%{transform:translateY(5px)}}
 @media(prefers-reduced-motion:reduce){#down svg{animation:none}}
+#two .words{inset:0 24px}
