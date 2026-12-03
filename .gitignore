@@ -7,3 +7,4 @@ previews/
 __pycache__/
 .impeccable/
 data/music/
+.wrangler/
