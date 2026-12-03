@@ -101,6 +101,7 @@ function next(label, fn) {
   $('go').textContent = label || '';
   $('go').onclick = (e) => { e.stopPropagation(); fn(); };
 }
+const asked = (label) => new Promise((r) => next(label, () => { next(); r(); }));
 const times = (n) => n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`;
 const HELLO = 'You are five years old.<br>Pick a <i>team</i>.';
 
@@ -139,6 +140,7 @@ async function losers() {
   say('Goodbye, every team that lost as much as it <i>won</i>.', '', 'Their fans knew. Nobody ever told them “this is our year”.');
   await wait(1400);
   if (await remove(order.filter((t) => !t.won))) return;
+  await asked('Next');
   const good = order.filter((t) => t.won);
   say(`${good.length} winning teams <i>left</i>.`, '', 'And we are one of them. See? I knew we were good.');
   await regroup(good, 110);
@@ -154,6 +156,7 @@ async function reached() {
   if (await remove(go.slice(0, -14))) return;
   say(null, null, 'Any second now.');
   if (await remove(go.slice(-14))) return;
+  await asked('Next');
   say('Three teams <i>left</i>.', 'They win more than they lose. They never reached the last four.', 'Wait. Why are we still here?');
   await regroup([byName('Nashville SC'), dallas, byName('Charlotte FC')], innerWidth < 760 ? 92 : 170, 1400);
   if (done) return;
@@ -203,11 +206,14 @@ async function intro() {
   let hurry = false;
   $('pick').addEventListener('pointerdown', () => { hurry = true; }, { once: true });
   const pause = (ms) => hurry ? 0 : wait(ms);
-  h.innerHTML = '<span class="say">You are five years old.</span><br><span id="typed">&nbsp;</span>';
+  h.innerHTML = '<span class="glitch" data-t="You are five years old.">You are five years old.</span><br><span id="typed">&nbsp;</span>';
   const y = innerHeight / 2 - h.getBoundingClientRect().top - h.offsetHeight / 2;
   h.style.transform = `translateY(${y}px)`;
-  h.firstChild.style.animationDuration = '1.4s';
-  await pause(2300);
+  h.firstChild.style.visibility = 'hidden';
+  await pause(900);
+  h.firstChild.style.visibility = '';
+  h.firstChild.classList.add('on');
+  await pause(2400);
   const typed = $('typed');
   typed.className = 'caret'; typed.innerHTML = '&#8203;';
   await pause(500);

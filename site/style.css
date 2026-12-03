@@ -31,6 +31,13 @@ h1{font-size:clamp(31px,4vw,54px);transition:color 1.1s}
 .note span{animation:say .6s .6s ease-out both}.note.b path{animation-delay:.7s}.note.b span{animation-delay:1.3s}
 @keyframes ink{from{stroke-dashoffset:100}}
 .intro #pick{background:#0b0d12}.intro h1{color:#f8f7f3}.intro #p,.intro nav,.intro #wall{visibility:hidden}
+.glitch{position:relative;display:inline-block}
+.glitch::before,.glitch::after{content:attr(data-t);position:absolute;inset:0;white-space:nowrap;opacity:0}
+.glitch::before{color:#ff2d55}.glitch::after{color:#19e3ff}
+.glitch.on{animation:g0 1.15s steps(1) both}.glitch.on::before{animation:g1 1.15s steps(1)}.glitch.on::after{animation:g2 1.15s steps(1)}
+@keyframes g0{0%{clip-path:inset(62% 0 22% 0);transform:translate(-26px)}7%{clip-path:inset(8% 0 70% 0);transform:translate(18px)}13%{clip-path:inset(100% 0 0 0)}24%{clip-path:inset(-20% -5% -20% -5%);transform:skewX(-22deg) translate(9px)}30%{clip-path:inset(40% -5% 12% -5%);transform:translate(-14px)}36%{clip-path:inset(-20% -5%);transform:none}55%{transform:translate(5px,-2px) skewX(6deg)}59%{transform:none}78%{clip-path:inset(55% -5% -20% -5%);transform:translate(-8px)}82%,100%{clip-path:inset(-20% -5%);transform:none}}
+@keyframes g1{0%{opacity:.9;transform:translate(-10px,2px)}24%{clip-path:inset(18% 0 52% 0);transform:translate(14px)}36%{clip-path:inset(60% 0 10% 0);transform:translate(-9px)}46%{opacity:0}55%{opacity:.9;clip-path:inset(30% 0 35% 0);transform:translate(8px)}60%{opacity:0}78%{opacity:.8;transform:translate(-6px)}82%,100%{opacity:0}}
+@keyframes g2{0%{opacity:.9;transform:translate(12px,-2px)}24%{clip-path:inset(48% 0 20% 0);transform:translate(-13px)}36%{clip-path:inset(6% 0 66% 0);transform:translate(10px)}46%{opacity:0}55%{opacity:.9;clip-path:inset(62% 0 8% 0);transform:translate(-9px)}60%{opacity:0}78%{opacity:.8;transform:translate(7px)}82%,100%{opacity:0}}
 .caret::after{content:"";display:inline-block;width:3px;height:.8em;margin-left:.06em;background:currentColor;animation:blink .9s steps(1) infinite}@keyframes blink{50%{opacity:0}}
 #life{background:var(--paper)}
 #life section{max-width:1080px;margin:auto;padding:88px 28px 40px}

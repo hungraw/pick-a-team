@@ -5,3 +5,4 @@ data/*.pkl
 data/games.csv
 previews/
 __pycache__/
+.impeccable/
