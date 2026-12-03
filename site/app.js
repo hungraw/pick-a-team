@@ -96,6 +96,9 @@ function say(h, p, v = '') {
     $(id).classList.remove('say'); void $(id).offsetWidth; $(id).classList.add('say');
   }
 }
+function add(text) {
+  $('v').insertAdjacentHTML('beforeend', `<span class="say">${text}</span>`);
+}
 function next(label, fn) {
   $('go').hidden = !label;
   $('go').textContent = label || '';
@@ -159,7 +162,7 @@ async function reached() {
   await wait(1600);
   const go = left.filter((t) => t.four.length).sort((a, b) => b.four.length - a.four.length);
   if (await remove(go.slice(0, -14))) return;
-  say(null, null, voice('Any second now.', 'Any second now.', 'Look who is still on the wall.'));
+  add(voice('Any second now.', 'Any second now.', 'Look who is still on the wall.'));
   if (await remove(go.slice(-14))) return;
   await asked('Next');
   say('Three teams <i>left</i>.', 'They win more than they lose. They never reached the last four.', voice('Wait. Why are we still here?', 'Wait. Why is yours still here?', 'Yours got out. Look who did not.'));
@@ -170,9 +173,9 @@ async function reached() {
   if (done) return;
   note(byName('Nashville SC'), 'First season: 2020. Still a baby.', '');
   note(byName('Charlotte FC'), 'First season: 2022. Even younger.', 'b');
-  await wait(2600);
+  await wait(3600);
   if (done) return;
-  say(null, null, voice('They just got here. How long have we been waiting?', 'Yours just got here. One has waited since 2000.', 'Two just got here. One has waited since 2000.'));
+  add(voice('They just got here. How long have we been waiting?', 'Yours just got here. One has waited since 2000.', 'Two just got here. One has waited since 2000.'));
   next('Oh no', async () => {
     next();
     document.querySelectorAll('.note').forEach((n) => n.remove());

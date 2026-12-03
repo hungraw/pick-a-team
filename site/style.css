@@ -13,9 +13,9 @@ a{color:inherit}
 nav{position:absolute;inset:22px 28px auto;display:flex;justify-content:space-between;align-items:flex-start;z-index:6;pointer-events:none}nav button{pointer-events:auto}
 #skip{background:none;color:var(--soft);font-weight:400;padding:10px 0}#skip:hover{color:var(--ink)}
 #go{margin-left:auto;font-size:19px;padding:17px 28px;border-radius:10px;box-shadow:0 6px 18px #102a5440}
-header{text-align:center;height:228px;display:flex;flex-direction:column;justify-content:center;padding:0 230px;flex:none}
+header{text-align:center;height:246px;display:flex;flex-direction:column;justify-content:center;padding:0 230px;flex:none}
 h1{font-size:clamp(31px,4vw,54px);transition:color 1.1s}
-#p,#v{text-wrap:balance}#p{color:var(--soft);margin-top:10px}#v{font:italic 22px/1.3 Newsreader,Georgia,serif;margin-top:6px}#v:empty{display:none}
+#p,#v{text-wrap:balance}#p{color:var(--soft);margin-top:10px}#v{font:italic 22px/1.3 Newsreader,Georgia,serif;margin-top:6px}#v:empty{display:none}#v span{display:block;margin-top:4px}
 .say{animation:say .5s ease-out}@keyframes say{from{opacity:0;filter:blur(6px)}}
 #wall{flex:1;display:grid;grid-template-columns:repeat(var(--c),var(--w));grid-auto-rows:var(--s);justify-content:center;align-content:center;min-height:0}
 #wall button{all:unset;cursor:pointer;position:relative}
