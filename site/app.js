@@ -206,17 +206,27 @@ function finish() {
 $('skip').onclick = (e) => { e.stopPropagation(); finish(); };
 $('again').onclick = () => { scrollTo(0, 0); location.href = './'; };
 
+// each letter blinks on and off at 24 frames a second, in random order, until it stays
+function flicker(letters) {
+  for (const l of letters) {
+    const start = Math.random() * 13 | 0, frames = Array(start).fill(0);
+    for (let k = 0, n = 2 + Math.random() * 2; k < n; k++) frames.push(.35 + Math.random() * .65, 0, ...(Math.random() < .5 ? [0] : []));
+    frames.push(1);
+    l.animate(frames.map((o, i) => ({ opacity: o, offset: i / (frames.length - 1), easing: 'steps(1, end)' })), { duration: frames.length * 42, fill: 'forwards' });
+  }
+}
+
 async function intro() {
   const h = $('h'), root = document.documentElement;
   let hurry = false;
   $('pick').addEventListener('pointerdown', () => { hurry = true; }, { once: true });
   const pause = (ms) => hurry ? 0 : wait(ms);
-  h.innerHTML = '<span class="glitch">You are five years old.</span><br><span id="typed">&nbsp;</span>';
+  h.innerHTML = `<span class="flick">${[...'You are five years old.'].map((ch) => `<span>${ch}</span>`).join('')}</span><br><span id="typed">&nbsp;</span>`;
   const y = innerHeight / 2 - h.getBoundingClientRect().top - h.offsetHeight / 2;
   h.style.transform = `translateY(${y}px)`;
   await pause(900);
-  h.firstChild.classList.add('on');
-  await pause(1500);
+  flicker([...h.firstChild.children]);
+  await pause(2300);
   const typed = $('typed');
   typed.className = 'caret'; typed.innerHTML = '&#8203;';
   await pause(500);
