@@ -30,8 +30,6 @@ header{transition:transform .9s cubic-bezier(.25,.9,.25,1)}
 #dust{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8}
 .note{position:absolute;bottom:100%;margin-bottom:10px;left:50%;width:250px;margin-left:-125px;text-align:center;font:italic 21px/1.25 Newsreader,Georgia,serif}
 .note{animation:rise .6s ease-out both;transition:opacity .4s}.note.off{opacity:0}@keyframes rise{from{opacity:0;filter:blur(5px)}}
-.scribble{position:absolute;left:50%;top:50%;width:calc(var(--s)*1.45);height:calc(var(--s)*1.45);transform:translate(-50%,-50%) rotate(-8deg);overflow:visible;pointer-events:none}.scribble path{fill:none;stroke:#d3261c;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:100;animation:ink 1.1s cubic-bezier(.5,.1,.3,1) both}
-@keyframes ink{from{stroke-dashoffset:100}}
 .intro #pick{background:#0b0d12}.intro h1{color:#f8f7f3}.intro #p,.intro nav,.intro #wall{visibility:hidden}
 .film{opacity:0}.film.on{animation:film .522s steps(1) forwards}
 @keyframes film{0%{opacity:1;filter:blur(5px)}8%{opacity:.2;filter:blur(2px)}16%{opacity:.9;filter:blur(1.5px)}24%{opacity:.5;filter:blur(.5px)}32%{opacity:1;filter:none}92%{opacity:.8}100%{opacity:1}}
@@ -85,3 +83,4 @@ nav{position:fixed!important}
 #down svg{display:block;width:26px;margin:2px auto 0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;animation:nod 1.4s ease-in-out infinite}@keyframes nod{50%{transform:translateY(5px)}}
 @media(prefers-reduced-motion:reduce){#down svg{animation:none}}
 #two .words{inset:0 24px}
+.late{opacity:0;filter:blur(7px);transition:opacity .6s,filter .6s}.late.on{opacity:1;filter:none}

@@ -240,7 +240,7 @@ async function reached() {
   next();
   const [h, v, w] = await scene('Goodbye, every team that reached the last <i>four</i>.', '',
     [voice(any(SAID.usWait), mine.four.length ? any(SAID.soon) : any(SAID.usWait).replace(/We |we /g, 'Yours ').replace('Our turn', 'Your turn').replace('Yours are', 'Yours is'), any(SAID.late)),
-      voice('Why are we still on the wall?', 'Look who is still on the wall.', 'Look who is still on the wall.')]);
+      voice('What? <span class="late">Why are we still on the wall?</span>', 'Look who is still on the wall.', 'Look who is still on the wall.')]);
   for (const [l, ms] of [[h, 900], [v, 600]]) {
     if (done) return;
     show(l);
@@ -251,24 +251,18 @@ async function reached() {
   await wait(2000);
   if (done) return;
   show(w);
-  await wait(1000);
-  for (const t of left.filter((t) => !t.gone)) {
-    if (done) return;
-    t.el.insertAdjacentHTML('beforeend', SCRIBBLE);
-    await wait(750);
-  }
+  await wait(1300);
+  if (done) return;
+  w.querySelector('.late')?.classList.add('on');
   await wait(900);
   if (done) return;
   await asked('Next');
-  document.querySelectorAll('.scribble').forEach((x) => x.remove());
   three();
 }
-const SCRIBBLE = '<svg class="scribble" viewBox="0 0 100 100"><path pathLength="100" d="M78 14C49 -9 4 8 3 45C2 84 33 103 64 95C97 86 108 47 86 21C63 -3 20 4 9 38C-2 74 25 102 60 99C95 95 104 60 94 34C83 8 41 -4 17 17C-1 35 1 68 16 83"/></svg>';
-
 async function three() {
   const n = byName('Nashville SC'), c = byName('Charlotte FC');
   const ls = await scene('Three teams <i>left</i>.', ['They <u>win</u> more than they <u>lose</u>.', 'Yet they never reached the last four.'],
-    voice('They just got here. How long have we been waiting?', 'Yours just got here. <b>One</b> has waited since 2000.', '<b>Two</b> just got here. <b>One</b> has waited since 2000.'));
+    voice('They just got here. Then how long have we been waiting?', 'Yours just got here. <b>One</b> has waited since 2000.', '<b>Two</b> just got here. <b>One</b> has waited since 2000.'));
   if (done) return;
   regroup([n, dallas, c], innerWidth < 760 ? 92 : 170, 1300);
   await wait(900);
@@ -314,7 +308,7 @@ async function finish() {
   document.documentElement.classList.remove('intro');
   $('hint').textContent = '';
   next();
-  document.querySelectorAll('.note,.scribble').forEach((x) => x.remove());
+  document.querySelectorAll('.note').forEach((x) => x.remove());
   wall.className = 'busy';
   dallas.el.className = '';
   dallas.el.firstChild.src = 'cowboys.webp';
@@ -359,9 +353,18 @@ async function dive() {
   reelsMove();
   star.style.opacity = 0;
   const to = star.getBoundingClientRect(), x1 = to.x + to.width / 2, y1 = to.y + to.height / 2, k = star.offsetWidth / d;
-  await move([at(X, Y, full, 160), at(X, Y * .62, 1.1, 330)], 800, 'cubic-bezier(.1,.6,.3,1)');
-  await move([at(X, Y * .62, 1.1, 330), at((X + x1) / 2, Y * .5, (1 + k) / 2, 540), at(x1, y1, k, 720)], 800, 'cubic-bezier(.5,0,.8,.7)');
-  await move([at(x1, y1, k, 720), at(x1, y1 - 46, k, 735), at(x1, y1, k, 720), at(x1, y1 - 14, k, 724), at(x1, y1, k, 720)], 620, 'ease-in-out');
+  // let the new page draw while the star still hides it
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 120))));
+  // one unbroken path: shrink, fall, two small bounces
+  const FALL = 1500, B1 = 380, B2 = 230, all = FALL + B1 + B2, frames = [];
+  const hop = (u, h) => 4 * h * u * (1 - u);
+  for (let n = 0; n <= 130; n++) {
+    const ms = all * n / 130, u = Math.min(1, ms / FALL), w = 1 - (1 - u) ** 2.4;
+    const up = ms <= FALL ? 0 : ms <= FALL + B1 ? hop((ms - FALL) / B1, 46) : hop((ms - FALL - B1) / B2, 14);
+    frames.push(at(X + (x1 - X) * (u * u * (3 - 2 * u)), Y + (y1 - Y) * u ** 2.6 - Y * .25 * Math.sin(Math.PI * u) - up,
+      full * (k / full) ** w, 160 + 560 * (1 - (1 - ms / all) ** 2)));
+  }
+  await move(frames, all, 'linear');
   star.style.opacity = '';
   fly.remove();
   b.firstChild.style.visibility = '';
