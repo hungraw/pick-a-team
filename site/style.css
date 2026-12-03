@@ -66,7 +66,7 @@ nav{position:fixed!important}
 #hint{position:absolute;left:50%;transform:translateX(-50%);top:6px;font-size:15px;color:var(--soft);white-space:nowrap}
 #wall.busy .press{pointer-events:auto}#wall .press img{animation:beat 1.5s ease-in-out infinite}#wall .press:hover img{transform:scale(1.06)}@keyframes beat{0%,40%,100%{scale:.74}12%{scale:.8}24%{scale:.75}}
 .ring{position:absolute;left:50%;top:50%;width:calc(var(--s)*1.02);height:calc(var(--s)*1.02);margin:calc(var(--s)*-.51);overflow:visible;animation:turn 22s linear infinite;transition:opacity .3s}.press:hover .ring{animation-duration:22s}.off .ring{opacity:0}.ring text{font:italic 25px Newsreader,Georgia,serif;fill:var(--ink)}@keyframes turn{to{transform:rotate(360deg)}}
-.fly{position:fixed;left:0;top:0;z-index:20;object-fit:contain;pointer-events:none;will-change:transform}#sound{color:#71809a}
+.fly{position:fixed;left:0;top:0;z-index:20;object-fit:contain;pointer-events:none;will-change:transform}#sound,#skip{color:#71809a}#sound{min-width:68px;text-align:left}
 .row{display:grid;grid-template-columns:52px 190px 1fr 80px;gap:14px;align-items:center;padding:.25vh 0}
 .row img{width:clamp(26px,4.1vh,46px);height:clamp(26px,4.1vh,46px)}.row div{display:flex;gap:5px}
 .row i{width:clamp(18px,2.7vh,26px);height:clamp(18px,2.7vh,26px);border:2px solid #e6eaf0;border-radius:4px;opacity:.4}.row i.y{background:#e6eaf0;opacity:1}

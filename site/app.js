@@ -307,11 +307,11 @@ function note(t, text) {
   t.el.append(d);
 }
 
+let rush = false;
 async function finish() {
   done = true; mode = 'busy';
   volume(1, 4);
   document.documentElement.classList.remove('intro');
-  $('skip').hidden = true;
   $('hint').textContent = '';
   next();
   document.querySelectorAll('.note,.scribble').forEach((x) => x.remove());
@@ -324,7 +324,7 @@ async function finish() {
   regroup([dallas], Math.min(wall.clientWidth, wall.clientHeight) * .86, 1800);
   await wait(1500);
   buildLife();
-  for (const [l, ms] of [[ls[0], 2200], [ls[1], 1300], [ls[2], 1500], [ls[3], 1700], [ls[4], 2200], [ls[5], 1800]]) { show(l); await wait(ms); }
+  for (const [l, ms] of [[ls[0], 2200], [ls[1], 1300], [ls[2], 1500], [ls[3], 1700], [ls[4], 2200], [ls[5], 1800]]) { show(l); if (!rush) await wait(ms); }
   starButton();
 }
 const RING = '<svg class="ring" viewBox="0 0 400 400"><defs><path id="round" d="M200 200m-180 0a180 180 0 1 1 360 0a180 180 0 1 1 -360 0"/></defs><text><textPath href="#round" textLength="1115">Live it year by year <tspan class="dot">★</tspan> Live it year by year <tspan class="dot">★</tspan> Live it year by year <tspan class="dot">★</tspan> </textPath></text></svg>';
@@ -367,7 +367,14 @@ async function dive() {
   b.firstChild.style.visibility = '';
   b.className = 'press';
 }
-$('skip').onclick = (e) => { e.stopPropagation(); finish(); };
+// skip: to the worst pick, then into the film, then one act at a time
+$('skip').onclick = (e) => {
+  e.stopPropagation();
+  if (!done) return finish();
+  if ($('life').hidden) { if (dallas.el.className === 'press') dive(); else rush = true; return; }
+  const to = [...document.querySelectorAll('#life > section')].find((x) => x.offsetTop > scrollY + 4);
+  if (to) glide(to.offsetTop);
+};
 $('again').onclick = () => { scrollTo(0, 0); location.href = './'; };
 
 async function intro() {
