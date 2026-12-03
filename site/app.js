@@ -136,9 +136,9 @@ const HELLO = 'You are five years old.<br>Pick a <i>team</i>.';
 const SAID = {
   lots: ['So this is what happy feels like.', 'You have no idea how lucky you are.', 'You will think every fan lives like this.', 'You got spoiled, and you know it.'],
   some: ['Not every year. But you remember each one.', 'You can still name the year, the game, the sofa you sat on.', 'Enough to keep you. That is all it takes.', 'It hurt sometimes. It was worth it.'],
-  few: ['You will tell everyone about it forever.', 'One good spring can last a whole life.', 'You still have the T-shirt.', 'You were there. Nobody can take that.'],
+  few: ['You will tell everyone about it forever.', 'One good run can last a whole life.', 'You still have the T-shirt.', 'You were there. Nobody can take that.'],
   none: ['Sad. But somehow, not the saddest.', 'It hurts. Believe it or not, it can hurt more.', 'You have it bad. Someone has it worse.', 'A long wait. Not the longest.'],
-  star: ['It has a star on it. This is the one.', 'Everyone on TV says this is the best team.', 'They won three titles in the nineties. More are coming.', 'Grandma likes them too.'],
+  star: ['It has a star on it. This is the one.', 'Everyone on TV says this is the best team.', 'They won three titles in the nineties. More are coming.', 'Grandma likes them too.', 'They are on TV every Thanksgiving. They must be good.', 'Your dad looked at you for a long time. Then he said “okay”.', 'Dez will catch it. You will see.', 'Your cousin picked the Eagles. Poor kid.', 'The owner says this is the year. He seems sure.'],
   losers: ['Their fans knew. Nobody ever told them “this is our year”.', 'Bad teams are honest. They never promise you anything.', 'Nobody gets their hopes up here. There is peace in that.', 'You cannot fall far when you never climbed.'],
   gone: ['Honestly, you got off easy.', 'No more hope. No more heartbreak.', 'You can have your weekends back.', 'They never broke your heart. They just bored it.', 'You expected nothing, and they delivered.', 'You learned early. That is a gift.', 'At least it was quick.', 'You will be fine. Someone here will not.', 'They lied to you less than most.', 'Nobody ever teased you about them at dinner.', 'Losing is easier when you see it coming.', 'You can stop checking the score now.', 'Walk away. Do not look back.', 'It was never going to be this year. You knew.'],
   up: ['See? You knew they were good.', 'Good pick. So far.', 'You can breathe. For now.', 'Being good feels safe, does it not?', 'You always believed in them.', 'Told you. You have an eye for this.'],
@@ -148,14 +148,44 @@ const SAID = {
   late: ['Yours is gone already. Keep watching.', 'You are out of this. Someone is not.'],
 };
 
+// lines for a picked team: its own first, then ones made from its record, then general ones
+const decks = new Map();
+function say(t) {
+  let d = decks.get(t);
+  if (!d?.length) {
+    const n = t.four.length, f = t.four[0], l = t.four[n - 1], age = (y) => 5 + y - 2000;
+    let gap = 0, at;
+    t.four.forEach((y, i) => { if (i && y - t.four[i - 1] > gap) { gap = y - t.four[i - 1]; at = y; } });
+    const facts = [];
+    if (t === dallas) facts.push(...SAID.star);
+    else if (!n) facts.push(...SAID.none);
+    else {
+      if (n === 1) facts.push(`It happened in ${f}. You were ${age(f)}. You can still see it.`);
+      else {
+        if (age(f) > 5 && age(f) < 14) facts.push(`You were ${age(f)} the first time. You stayed up past bedtime.`);
+        facts.push(`The last time was ${l}. You were ${age(l)}.`);
+      }
+      if (age(f) > 14) facts.push(`You waited until you were ${age(f)}. You were not a kid any more.`);
+      if (gap > 8) facts.push(`You had to wait ${gap} years, until ${at}. You never switched teams.`);
+      if (2026 - l > 12) facts.push(`Nothing since ${l}. You tell the story to anyone who sits down.`);
+      if (t.four.some((y) => t.four.includes(y + 1) && t.four.includes(y + 2))) facts.push('Three years in a row, at least once. You thought it was easy.');
+      facts.push(...(n > 5 ? SAID.lots : n > 2 ? SAID.some : SAID.few));
+    }
+    d = facts.map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+    if (OWN[t.n]) d.unshift(OWN[t.n]);
+    decks.set(t, d);
+  }
+  return d.shift();
+}
+
 function pick(t) {
   mine = t; mode = 'picked';
   for (const x of TEAMS) x.el.className = x === t ? 'mine' : 'dim';
   const n = t.four.length;
-  const ls = t === dallas ? write('You picked the Dallas <i>Cowboys</i>.', 'America’s Team. What could go wrong?', any(SAID.star))
+  const ls = t === dallas ? write('You picked the Dallas <i>Cowboys</i>.', 'America’s Team. What could go wrong?', say(t))
     : write(n ? `${the(t)} reached the last four <i>${times(n)}</i>.` : `${the(t)} <i>never</i> reached the last four.`,
       `Since ${t.from_ > (t.lg === 'MLS' ? 2003 : 2000) ? `joining in ${t.from_}` : '2000'}. The last four is the round before the final.`,
-      any(n > 5 ? SAID.lots : n > 2 ? SAID.some : n ? SAID.few : SAID.none));
+      say(t));
   beats(ls, 260);
   next('Pick', losers);
 }
@@ -302,9 +332,9 @@ async function intro() {
   h.innerHTML = `<span class="film">You are five years old.</span><br><span id="typed">&nbsp;</span>`;
   const y = innerHeight / 2 - h.getBoundingClientRect().top - h.offsetHeight / 2;
   h.style.transform = `translateY(${y}px)`;
-  await pause(900);
+  await pause(500);
   h.firstChild.classList.add('on');
-  await pause(2500);
+  await pause(1500);
   const typed = $('typed');
   typed.className = 'caret'; typed.innerHTML = '&#8203;';
   await pause(250);
