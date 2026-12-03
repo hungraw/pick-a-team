@@ -184,13 +184,15 @@ function pick(t) {
   const n = t.four.length;
   const ls = t === dallas ? write('You picked the Dallas <i>Cowboys</i>.', 'America’s Team. What could go wrong?', say(t))
     : write(n ? `${the(t)} reached the last four <i>${times(n)}</i>.` : `${the(t)} <i>never</i> reached the last four.`,
-      `Since ${t.from_ > (t.lg === 'MLS' ? 2003 : 2000) ? `joining in ${t.from_}` : '2000'}. The last four is the round before the final.`,
+      '',
       say(t));
+  $('hint').textContent = t === dallas ? '' : `Since ${t.from_ > (t.lg === 'MLS' ? 2003 : 2000) ? `joining in ${t.from_}` : '2000'}. The last four is the round before the final.`;
   beats(ls, 260);
   next('Pick', losers);
 }
 function unpick() {
   mode = 'choose';
+  $('hint').textContent = '';
   for (const x of TEAMS) x.el.className = '';
   write(HELLO, 'You keep it for life.').forEach(show);
   next();
@@ -210,6 +212,7 @@ async function remove(list, pace) {
 
 async function losers() {
   mode = 'busy'; wall.className = 'busy';
+  $('hint').textContent = '';
   next();
   for (const t of TEAMS) t.el.className = '';
   const [h, v] = await scene('Goodbye, every team that lost as much as it <i>won</i>.', '', any(SAID.losers));
@@ -309,6 +312,7 @@ async function finish() {
   volume(1, 4);
   document.documentElement.classList.remove('intro');
   $('skip').hidden = true;
+  $('hint').textContent = '';
   next();
   document.querySelectorAll('.note,.scribble').forEach((x) => x.remove());
   wall.className = 'busy';
@@ -321,7 +325,47 @@ async function finish() {
   await wait(1500);
   buildLife();
   for (const [l, ms] of [[ls[0], 2200], [ls[1], 1300], [ls[2], 1500], [ls[3], 1700], [ls[4], 2200], [ls[5], 1800]]) { show(l); await wait(ms); }
-  next('Live it year by year', () => { $('life').hidden = false; $('life').scrollIntoView(); });
+  starButton();
+}
+const RING = '<svg class="ring" viewBox="0 0 400 400"><defs><path id="round" d="M200 200m-180 0a180 180 0 1 1 360 0a180 180 0 1 1 -360 0"/></defs><text><textPath href="#round" textLength="1115">Live it year by year <tspan class="dot">★</tspan> Live it year by year <tspan class="dot">★</tspan> Live it year by year <tspan class="dot">★</tspan> </textPath></text></svg>';
+function starButton() {
+  const b = dallas.el;
+  b.className = 'press';
+  b.ariaLabel = 'Live it year by year';
+  b.insertAdjacentHTML('beforeend', RING);
+  b.onclick = (e) => { e.stopPropagation(); dive(); };
+}
+// the star swallows the screen, then drops into the first page as the star that rides the line
+async function dive() {
+  const b = dallas.el, box = b.firstChild.getBoundingClientRect();
+  b.className = 'press off';
+  const fly = new Image();
+  fly.src = 'cowboys.webp'; fly.className = 'fly';
+  const d = Math.min(box.width, box.height);
+  fly.style.cssText = `width:${d}px;height:${d}px`;
+  document.body.append(fly);
+  b.firstChild.style.visibility = 'hidden';
+  const at = (x, y, k, rot) => ({ transform: `translate(${x - d / 2}px,${y - d / 2}px) scale(${k}) rotate(${rot}deg)` });
+  const x0 = box.x + box.width / 2, y0 = box.y + box.height / 2, X = innerWidth / 2, Y = innerHeight / 2;
+  const full = Math.hypot(innerWidth, innerHeight) / d * 4.2;
+  const move = (frames, duration, easing) => fly.animate(frames, { duration: calm ? 1 : duration, easing, fill: 'forwards' }).finished;
+  await move([at(x0, y0, 1, 0), at(x0, y0 + 14, .82, -14)], 320, 'cubic-bezier(.3,0,.3,1)');
+  await move([at(x0, y0 + 14, .82, -14), at(X, Y, full, 160)], 950, 'cubic-bezier(.7,0,.8,.6)');
+  $('life').hidden = false;
+  next();
+  reelsMove();
+  const el = $('one'), star = el.querySelector('.star');
+  scrollTo({ top: el.offsetTop, behavior: 'instant' });
+  reelsMove();
+  star.style.opacity = 0;
+  const to = star.getBoundingClientRect(), x1 = to.x + to.width / 2, y1 = to.y + to.height / 2, k = star.offsetWidth / d;
+  await move([at(X, Y, full, 160), at(X, Y * .62, 1.1, 330)], 800, 'cubic-bezier(.1,.6,.3,1)');
+  await move([at(X, Y * .62, 1.1, 330), at((X + x1) / 2, Y * .5, (1 + k) / 2, 540), at(x1, y1, k, 720)], 800, 'cubic-bezier(.5,0,.8,.7)');
+  await move([at(x1, y1, k, 720), at(x1, y1 - 46, k, 735), at(x1, y1, k, 720), at(x1, y1 - 14, k, 724), at(x1, y1, k, 720)], 620, 'ease-in-out');
+  star.style.opacity = '';
+  fly.remove();
+  b.firstChild.style.visibility = '';
+  b.className = 'press';
 }
 $('skip').onclick = (e) => { e.stopPropagation(); finish(); };
 $('again').onclick = () => { scrollTo(0, 0); location.href = './'; };
@@ -359,24 +403,67 @@ async function intro() {
   mode = 'choose';
 }
 
-// magnetic scroll: stop between two screens and it finishes the move; inside a long one it rolls freely
-let was = 0, way = 1, rest, held = false;
-function magnet() {
-  if ($('life').hidden || held) return;
-  const y = scrollY, H = innerHeight;
-  for (const e of document.querySelectorAll('#life section, .end')) {
-    const top = e.getBoundingClientRect().top + y;
-    if (y > top - H + 4 && y < top - 4) return scrollTo({ top: way > 0 ? top : top - H, behavior: calm ? 'auto' : 'smooth' });
+// magnetic scroll: one swipe glides to the next stop; the game and the melting words roll freely.
+// Touch screens get the same stops from CSS.
+let gliding = 0;
+function stops() {
+  const H = innerHeight, out = [0];
+  for (const e of document.querySelectorAll('#life > section')) {
+    const r = reels.find((x) => x.el === e), top = e.offsetTop, end = top + e.offsetHeight - H;
+    if (r?.n) for (let i = 0; i < r.n; i++) out.push(Math.round(top + (end - top) * i / (r.n - 1)));
+    else out.push(top, ...(end > top + 8 ? [end] : []));
   }
+  return out;
 }
-addEventListener('scroll', () => {
-  if (Math.abs(scrollY - was) > 1) way = scrollY > was ? 1 : -1;
-  was = scrollY;
-  clearTimeout(rest);
-  rest = setTimeout(magnet, 110);
-}, { passive: true });
-addEventListener('touchstart', () => { held = true; }, { passive: true });
-addEventListener('touchend', () => { held = false; clearTimeout(rest); rest = setTimeout(magnet, 110); }, { passive: true });
+function roll(y) {
+  return [...document.querySelectorAll('#life > section')].find((e) => !reels.find((x) => x.el === e)?.n && e.offsetHeight > innerHeight + 8 && y >= e.offsetTop - 1 && y <= e.offsetTop + e.offsetHeight - innerHeight + 1);
+}
+function glide(to) {
+  const from = scrollY, t0 = performance.now(), me = ++gliding, ms = calm ? 1 : Math.abs(to - from) > innerHeight * .8 ? 950 : 420;
+  return new Promise((ok) => {
+    const step = (now) => {
+      const k = Math.min(1, Math.max(0, (now - t0) / ms));
+      scrollTo({ top: from + (to - from) * (k < .5 ? 8 * k ** 4 : 1 - (2 - 2 * k) ** 4 / 2), behavior: 'instant' });
+      if (k < 1) requestAnimationFrame(step); else { if (me === gliding) gliding = 0; ok(); }
+    };
+    requestAnimationFrame(step);
+  });
+}
+function go(dir) {
+  const y = scrollY, list = stops();
+  const to = dir > 0 ? list.find((s) => s > y + 4) : list.findLast((s) => s < y - 4);
+  if (to !== undefined) glide(to);
+}
+let lastWheel = 0, force = 0, fresh = 0;
+addEventListener('wheel', (e) => {
+  if ($('life').hidden || e.ctrlKey) return;
+  const now = performance.now(), d = e.deltaY * (e.deltaMode ? 40 : 1), dir = Math.sign(d), size = Math.abs(d);
+  // the tail of a swipe keeps sending smaller and smaller moves: only a pause or a harder push is a new swipe
+  const swipe = now - lastWheel > 140 || (size > force * 1.7 && size > 12 && now - fresh > 350);
+  lastWheel = now;
+  force = Math.max(size, force * .9);
+  if (gliding) return e.preventDefault();
+  const zone = roll(scrollY);
+  if (zone) {
+    const top = zone.offsetTop, end = top + zone.offsetHeight - innerHeight, atEnd = dir > 0 ? scrollY >= end - 2 : scrollY <= top + 2;
+    if (!atEnd) {
+      if (scrollY + d > end || scrollY + d < top) { e.preventDefault(); scrollTo({ top: dir > 0 ? end : top, behavior: 'instant' }); fresh = now; }
+      return;
+    }
+  }
+  e.preventDefault();
+  if (!swipe || !dir) return;
+  force = size; fresh = now;
+  go(dir);
+}, { passive: false });
+addEventListener('keydown', (e) => {
+  const dir = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 }[e.key];
+  if (!dir || $('life').hidden || e.target.closest?.('button,a,summary') && e.key === ' ') return;
+  if (roll(scrollY) && e.key.startsWith('Arrow')) return;
+  e.preventDefault();
+  if (!gliding) go(dir);
+});
+addEventListener('scroll', reelsMove, { passive: true });
 
 // music starts on the first click, as browsers only allow sound after one
 const song = new Audio('dreaming.mp3');
@@ -407,36 +494,108 @@ $('sound').onclick = (e) => {
 };
 document.addEventListener('visibilitychange', () => { if (document.hidden) song.pause(); else if (audio && !muted) song.play().catch(() => {}); });
 
-const STORY = {
-  2006: ['The dropped snap', 'A short, easy kick to take the lead with 1:19 left. The holder, Tony Romo, drops the ball. Seattle wins by one.'],
-  2007: ['13 wins, then the Giants', 'Best team in the conference. The last throw is caught by the wrong team with 16 seconds left.'],
-  2014: ['The catch that was not', 'Dez Bryant catches the ball at the one-yard line late on. The officials look again and take it away. Dallas loses by five.'],
-  2016: ['13 wins, then the Packers', 'Tied with 12 seconds left. Green Bay throws for 35 yards, then kicks from 51 as time runs out.'],
-  2021: ['The clock ran out', '12 wins. Down six, Dallas rushes to stop the clock for one last throw. The clock gets there first.'],
-  2022: ['The 49ers again', '12 wins. Tied near halftime and more likely to win, Dallas throws an interception and never leads again.'],
-  2023: ['Beaten at home by the last seed', '12 wins, unbeaten at home. Then down 27-0 in the first half to the Packers.'],
-};
-const last = (s) => s.split(' ').pop();
-function chart(s, big) {
-  const at = ([x, y]) => `${x} ${100 - y * 100}`, end = s.us > s.th ? 0 : 100;
-  const cut = Math.max(1, s.wp.findIndex(([x]) => x >= 3540)), calmPart = s.wp.slice(0, cut), fall = s.wp.slice(cut - 1);
-  return `<svg viewBox="0 0 3600 100" preserveAspectRatio="none" role="img" aria-label="Chance of winning during the game"><path class="m" d="M0 50H3600"/><g class="draw"><path class="w" d="M${calmPart.map(at).join('L')}"/><path class="${end ? 'd' : 'w'}" d="M${fall.map(at).join('L')}L3600 ${end}"/></g></svg>`;
+const bySeason = (y) => SEASONS.find((x) => x.y === y);
+const DARK = ['low', 'dark', 'black'];
+const reels = [];
+// a pinned screen with the star riding one line
+function stage(el) {
+  el.innerHTML = `<div class="stage"><span class="said"></span><div class="words"></div><div class="ride"><svg viewBox="0 0 3600 100" preserveAspectRatio="none"><path class="m" d="M0 50H3600"/><path class="l"/></svg><img class="star" src="cowboys.webp" alt=""></div></div>`;
+  const q = (c) => el.querySelector(c);
+  return {
+    box: q('.stage'), words: q('.words'), said: q('.said'), star: q('.star'),
+    draw(wp, t) {
+      const pts = [];
+      let v = wp[0][1];
+      for (const [i, [x, y]] of wp.entries()) {
+        if (x <= t) { pts.push([x, y]); v = y; continue; }
+        const [a, b] = wp[i - 1] || [0, y];
+        v = b + (y - b) * (t - a) / (x - a || 1);
+        pts.push([t, v]);
+        break;
+      }
+      q('.l').setAttribute('d', 'M' + pts.map(([x, y]) => `${x} ${100 - y * 100}`).join('L'));
+      q('.star').style.cssText = `left:${t / 36}%;top:${100 - v * 100}%;--r:${t / 5}deg`;
+      return v;
+    },
+    say(label, big, small) {
+      q('.words').innerHTML = `${label ? `<b>${label}</b>` : ''}<h2>${big}</h2>${small ? `<p>${small}</p>` : ''}`;
+    },
+  };
+}
+const curve = (s) => [...s.wp.filter(([x]) => x < 3600), [3600, s.us > s.th ? 1 : 0]];
+function reel(id, beats) {
+  const el = $(id), st = stage(el), other = mine === dallas ? eagles : mine;
+  el.style.setProperty('--n', beats.length);
+  beats.forEach((_, i) => el.insertAdjacentHTML('beforeend', `<div class="snap" style="top:${i * 60}svh"></div>`));
+  let at = -1, run = 0;
+  reels.push({ el, n: beats.length, update(p) {
+    const i = Math.max(0, Math.min(beats.length - 1, Math.round(p * (beats.length - 1))));
+    if (i === at) return;
+    at = i;
+    const [mood, y, label, big, small] = beats[i], me = ++run, s = y && bySeason(y);
+    st.box.className = `stage ${mood}`;
+    st.say(label, big, small);
+    if (s && other.four.includes(y)) st.words.insertAdjacentHTML('beforeend', `<small><img src="logos/${other.img}" alt="">Meanwhile, the ${other.n.split(' ').pop()} reached the last four.</small>`);
+    const years = new Set(beats.slice(0, i + 1).filter((b) => b[2]).map((b) => b[2])).size;
+    st.said.textContent = years ? `“This is our year” said: ${years} ${years === 1 ? 'time' : 'times'}` : '';
+    st.box.classList.toggle('rides', !!s || !i && el.id === 'one');
+    if (!i) st.draw([[0, .5], [3600, .5]], 0);
+    if (el.id === 'two') volume(mood === 'dawn' ? .9 : 0, 2);
+    else volume(DARK.includes(mood) ? .45 : .7, 2);
+    if (s) {
+      const wp = curve(s), t0 = performance.now();
+      const step = (now) => {
+        if (me !== run) return;
+        const k = calm ? 1 : Math.min(1, (now - t0) / 1700);
+        st.draw(wp, 3600 * k);
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+    const c = st.words.querySelector('.clock.run');
+    if (c) { let n = 14; const go = setInterval(() => { c.textContent = --n; if (!n || me !== run) clearInterval(go); }, calm ? 1 : 130); }
+  } });
+}
+function game() {
+  const el = $('game'), st = stage(el), wp = curve(bySeason(2026));
+  // scroll to game time: slow climb, a rest at the top, then the last 55 seconds stretched out
+  const MAP = [[0, 0], [.42, 2490], [.5, 2640], [.68, 3500], [.72, 3545], [.8, 3557], [.87, 3590], [.92, 3599], [.94, 3600], [1, 3600]];
+  let at = -1, quiet = false;
+  reels.push({ el, free: true, update(p) {
+    const k = Math.max(1, MAP.findIndex(([x]) => x >= p)), [a, b] = MAP[k - 1], [c, d] = MAP[k];
+    const t = b + (d - b) * Math.min(1, Math.max(0, (p - a) / (c - a))), v = st.draw(wp, t);
+    const i = GAME.findLastIndex((x) => t >= x[0]);
+    st.box.style.setProperty('--hope', v);
+    const live = st.words.querySelector('b');
+    if (live && at >= 0 && t < 3600 && !GAME[at][1].includes('OUR')) live.textContent = `${Math.round(v * 100)}% to win`;
+    if (i === at) return;
+    at = i;
+    const over = t >= 3600, best = GAME[i][1].includes('OUR');
+    st.box.className = `stage rides ${over ? 'black over' : t >= 3545 ? 'fear' : best ? 'peak' : 'gold'}`;
+    st.say(over ? 'Final' : `${best ? '98.5' : Math.round(v * 100)}% to win`, GAME[i][1], GAME[i][2]);
+    if (over !== quiet) { quiet = over; volume(over ? 0 : 1, over ? .15 : 2); }
+  } });
+}
+function melt() {
+  const full = 'Maybe next year.', out = Array(9).fill(full);
+  for (let n = full.length - 1; n >= 5; n--) if (full[n - 1] !== ' ') out.push(...Array(n > 12 ? 4 : 3).fill(full.slice(0, n)));
+  $('melt').innerHTML = out.map((x) => `<div>${x}</div>`).join('');
+}
+function reelsMove() {
+  if ($('life').hidden) return;
+  for (const r of reels) {
+    const b = r.el.getBoundingClientRect();
+    if (b.top < innerHeight && b.bottom > 0) r.update(Math.min(1, Math.max(0, -b.top / (b.height - innerHeight))));
+  }
+  const m = $('melt').getBoundingClientRect();
+  if (m.top < innerHeight * .6 && m.bottom > 0 && level === 0) volume(.5, 4);
 }
 function buildLife() {
-  if (mine !== dallas) $('lifeh').innerHTML = 'Here is the life you just <i>escaped</i>.';
-  const other = mine === dallas ? eagles : mine;
-  $('vs').textContent = mine === dallas ? 'On the right: every year the hated Eagles reached the last four.'
-    : other.four.length ? `On the right: every year your ${other.n} reached the last four.` : '';
-  $('years').innerHTML = SEASONS.map((s) => {
-    const age = 5 + s.y - 2000, rec = `${s.w}-${s.l}${s.t ? '-' + s.t : ''}`, won = s.us > s.th;
-    const score = won ? `${s.us}-${s.th}` : `${s.th}-${s.us}`;
-    if (s.y === 2026) return `<li class="end"><b>Age ${age}<small>2026 so far</small></b><p><strong>Thanksgiving, at home, against the Eagles.</strong>Up by 21. A 98.5% chance to win at the best point. Still 94% with 55 seconds left. Then a sack, and a 59-yard kick with seven seconds to go. Eagles 39, Cowboys 38.</p>${chart(s)}<em>Maybe next year.</em></li>`;
-    const st = STORY[s.y], po = s.type !== 'REG';
-    const txt = st ? `<strong>${st[0]}</strong>${st[1]}` : `<strong>${rec}</strong>${po ? `Out in the playoffs. ${last(s.opp)} win ${score}.` : won ? `Beat the ${last(s.opp)} ${score} on the last day. Already out.` : `Missed the playoffs. Lost to the ${last(s.opp)} ${score}.`}`;
-    return `<li class="${st ? 'big' : ''}"><b>Age ${age}<small>${s.y}${st ? `, ${rec}` : ''}</small></b><p>${txt}</p>${chart(s)}${other.four.includes(s.y) ? `<img src="logos/${other.img}" alt="${other.n} reached the last four" title="${other.n}: last four" loading="lazy">` : ''}</li>`;
-  }).join('');
-  const seen = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && e.target.classList.add('on')), { threshold: .4 });
-  document.querySelectorAll('#years svg').forEach((e) => seen.observe(e));
+  if (mine !== dallas) PART_ONE[0][3] = 'Here is the life you just <i>escaped</i>.';
+  reel('one', PART_ONE);
+  reel('two', PART_TWO);
+  game();
+  melt();
   $('twelve').innerHTML = TWELVE.map((g) => `<div class="row${g.n === dallas.n ? ' us' : ''}"><img src="logos/${byName(g.n).img}" alt=""><span>${g.n}</span><div>${g.y.map(([y, f]) => `<i class="${f ? 'y' : ''}" title="${y}"></i>`).join('')}</div><span>${g.y.filter((x) => x[1]).length} of ${g.y.length}</span></div>`).join('');
 }
 if (location.hash === '#life') finish(); else document.fonts.load('40px Newsreader').finally(intro);
