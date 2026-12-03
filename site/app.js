@@ -283,7 +283,7 @@ async function three() {
   if (done) return;
   next('Oh no', async () => {
     next();
-    volume(0, 1.5);
+    cue('', 0, 1.5);
     document.querySelectorAll('.note').forEach((x) => x.classList.add('off'));
     document.querySelectorAll('header .line').forEach((l) => l.classList.remove('on'));
     await wait(900);
@@ -304,7 +304,7 @@ function note(t, text) {
 let rush = false;
 async function finish() {
   done = true; mode = 'busy';
-  volume(1, 4);
+  cue('dreaming', .8, 4);
   document.documentElement.classList.remove('intro');
   $('hint').textContent = '';
   next();
@@ -484,37 +484,84 @@ function guide() {
 }
 addEventListener('scroll', () => { reelsMove(); guide(); }, { passive: true });
 
-// music starts on the first click, as browsers only allow sound after one
-const song = new Audio('dreaming.mp3');
-song.loop = true;
-let audio, gain, muted = false, level = .7;
-function volume(v, secs) {
-  level = v;
-  if (!gain) return;
-  const t = audio.currentTime;
-  gain.gain.cancelScheduledValues(t);
-  gain.gain.setValueAtTime(gain.gain.value, t);
-  gain.gain.linearRampToValueAtTime(v, t + secs);
+// music: one cue per act, crossfaded. It starts on the first click, as browsers only allow sound after one.
+const CUES = {};
+let audio, master, muted = false, cueNow = 'dreaming', cueLoud = .7;
+function makeCue(name) {
+  const el = new Audio(`music/${name}.mp3`);
+  el.loop = true;
+  el.preservesPitch = el.webkitPreservesPitch = false;
+  const gain = audio.createGain();
+  gain.gain.value = 0;
+  audio.createMediaElementSource(el).connect(gain).connect(master);
+  CUES[name] = { el, gain };
 }
+function fade(c, v, secs) {
+  const t = audio.currentTime;
+  c.gain.gain.cancelScheduledValues(t);
+  c.gain.gain.setValueAtTime(c.gain.gain.value, t);
+  c.gain.gain.linearRampToValueAtTime(v, t + secs);
+}
+// cue('') is silence; rate bends speed and pitch together, like a slowing record
+function cue(name, loud = .7, secs = 2, rate = 1) {
+  if (CUES[name]) CUES[name].el.playbackRate = rate;
+  if (name === cueNow && Math.abs(loud - cueLoud) < .03) return;
+  const same = name === cueNow;
+  cueNow = name; cueLoud = loud;
+  if (!audio) return;
+  for (const [n, c] of Object.entries(CUES)) if (n !== name && !c.el.paused) {
+    fade(c, 0, secs);
+    setTimeout(() => cueNow !== n && c.el.pause(), secs * 1000 + 100);
+  }
+  const c = CUES[name];
+  if (!c) return;
+  if (!same) c.el.currentTime = 0;
+  if (!muted) c.el.play().catch(() => {});
+  fade(c, loud, same ? .8 : secs);
+}
+const replay = () => !muted && CUES[cueNow]?.el.play().catch(() => {});
 addEventListener('click', () => {
   if (audio) return;
   audio = new AudioContext();
-  gain = audio.createGain();
-  gain.gain.value = 0;
-  audio.createMediaElementSource(song).connect(gain).connect(audio.destination);
-  if (!muted) song.play().catch(() => {});
-  volume(level, 3);
+  master = audio.createGain();
+  master.connect(audio.destination);
+  ['dreaming', 'foreign', 'serious', 'hope', 'glory', 'poet'].forEach(makeCue);
+  // phones only let a player start later if a click has touched it once
+  for (const [n, c] of Object.entries(CUES)) if (n !== cueNow) c.el.play().then(() => cueNow !== n && c.el.pause()).catch(() => {});
+  if (CUES[cueNow]) { replay(); fade(CUES[cueNow], cueLoud, 3); }
 }, true);
 $('sound').onclick = (e) => {
   e.stopPropagation();
   muted = !muted;
   $('sound').textContent = muted ? 'Music on' : 'Music off';
-  if (muted) song.pause(); else song.play().catch(() => {});
+  if (muted) Object.values(CUES).forEach((c) => c.el.pause()); else replay();
 };
-document.addEventListener('visibilitychange', () => { if (document.hidden) song.pause(); else if (audio && !muted) song.play().catch(() => {}); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) Object.values(CUES).forEach((c) => c.el.pause()); else replay(); });
+
+// which cue plays where in the film
+function director() {
+  const at = [...document.querySelectorAll('#life > section')].findLast((x) => x.offsetTop <= scrollY + innerHeight * .5);
+  if (!at) return;
+  const id = at.id || at.className, r = reels.find((x) => x.el === at);
+  if (id === 'one') {
+    const i = r.i, low = PART_ONE.findIndex((b) => b[0] === 'low'), hope = PART_ONE[i][0] === 'hope';
+    if (i < 1) cue('dreaming', .5);
+    else if (i < low) cue('foreign', hope ? .8 : .6, 2);
+    // the valley: quieter and slower every year, with a little breath before each big game
+    else { const deep = (i - low) / (PART_ONE.length - low); cue('serious', hope ? .75 : .65 - .25 * deep, 2.5, 1 - .14 * deep); }
+  } else if (id === 'proof') cue('serious', .3, 2, .86);
+  else if (id === 'two') PART_TWO[r.i][0] === 'dawn' ? cue('hope', .5, 4) : cue('', 0, 2.5);
+  else if (id === 'game') {
+    const { t, v } = r;
+    if (t >= 3600) cue('', 0, .12);
+    else if (t < 1480) cue('hope', .6 + .3 * t / 1480, 2);
+    else cue('glory', .95, 1.5, t < 2640 ? 1 : t < 3545 ? .75 + .25 * v : .35 + .6 * v);
+  } else if (id === 'melt') { const k = Math.max(0, (scrollY - at.offsetTop) / at.offsetHeight); cue('poet', .7 - .35 * k, 4, 1 - .15 * k); }
+  else if (id === 'ask') cue('', 0, 3);
+  else cue('dreaming', .6, 5);
+}
 
 const bySeason = (y) => SEASONS.find((x) => x.y === y);
-const DARK = ['low', 'dark', 'black'];
 const reels = [];
 // a pinned screen with the star riding one line
 function stage(el) {
@@ -552,10 +599,10 @@ function reel(id, beats) {
   el.style.setProperty('--n', beats.length);
   beats.forEach((_, i) => el.insertAdjacentHTML('beforeend', `<div class="snap" style="top:${i * 60}svh"></div>`));
   let at = -1, run = 0;
-  reels.push({ el, n: beats.length, update(p) {
+  reels.push({ el, n: beats.length, i: 0, update(p) {
     const i = Math.max(0, Math.min(beats.length - 1, Math.round(p * (beats.length - 1))));
     if (i === at) return;
-    at = i;
+    at = this.i = i;
     const [mood, y, label, big, small] = beats[i], me = ++run, s = y && bySeason(y);
     st.box.className = `stage ${mood}`;
     st.say(label, big, small);
@@ -565,8 +612,6 @@ function reel(id, beats) {
     // before a game the star waits at the start of the line
     st.box.classList.toggle('rides', el.id === 'one');
     if (!s) st.draw([[0, .5], [3600, .5]], 0);
-    if (el.id === 'two') volume(mood === 'dawn' ? .9 : 0, 2);
-    else volume(DARK.includes(mood) ? .45 : .7, 2);
     if (s) {
       const wp = curve(s), t0 = performance.now();
       const step = (now) => {
@@ -585,10 +630,11 @@ function game() {
   const el = $('game'), st = stage(el), wp = curve(bySeason(2026));
   // scroll to game time: slow climb, a rest at the top, then the last 55 seconds stretched out
   const MAP = [[0, 0], [.42, 2490], [.5, 2640], [.68, 3500], [.72, 3545], [.8, 3557], [.87, 3590], [.92, 3599], [.94, 3600], [1, 3600]];
-  let at = -1, quiet = false;
-  reels.push({ el, free: true, update(p) {
+  let at = -1;
+  reels.push({ el, free: true, t: 0, v: .5, update(p) {
     const k = Math.max(1, MAP.findIndex(([x]) => x >= p)), [a, b] = MAP[k - 1], [c, d] = MAP[k];
     const t = b + (d - b) * Math.min(1, Math.max(0, (p - a) / (c - a))), v = st.draw(wp, t);
+    this.t = t; this.v = v;
     const i = GAME.findLastIndex((x) => t >= x[0]);
     st.box.style.setProperty('--hope', v);
     const live = st.words.querySelector('b');
@@ -598,7 +644,6 @@ function game() {
     const over = t >= 3600, best = GAME[i][1].includes('OUR');
     st.box.className = `stage rides ${over ? 'black over' : t >= 3545 ? 'fear' : best ? 'peak' : 'gold'}`;
     st.say(over ? 'Final' : `${best ? '98.5' : Math.round(v * 100)}% to win`, GAME[i][1], GAME[i][2]);
-    if (over !== quiet) { quiet = over; volume(over ? 0 : 1, over ? .15 : 2); }
   } });
 }
 function melt() {
@@ -612,8 +657,7 @@ function reelsMove() {
     const b = r.el.getBoundingClientRect();
     if (b.top < innerHeight && b.bottom > 0) r.update(Math.min(1, Math.max(0, -b.top / (b.height - innerHeight))));
   }
-  const m = $('melt').getBoundingClientRect();
-  if (m.top < innerHeight * .6 && m.bottom > 0 && level === 0) volume(.5, 4);
+  director();
 }
 function buildLife() {
   if (mine !== dallas) PART_ONE[0][3] = 'Here is the life you just <i>escaped</i>.';
