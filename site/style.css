@@ -84,3 +84,4 @@ nav{position:fixed!important}
 @media(prefers-reduced-motion:reduce){#down svg{animation:none}}
 #two .words{inset:0 24px}
 .late{opacity:0;filter:blur(7px);transition:opacity .6s,filter .6s}.late.on{opacity:1;filter:none}
+html.intro{cursor:pointer}.begin{font:italic clamp(22px,2.4vw,32px) Newsreader,Georgia,serif;animation:breathe 2.4s ease-in-out infinite}@keyframes breathe{0%,100%{opacity:.35}50%{opacity:.95}}

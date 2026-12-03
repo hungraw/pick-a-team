@@ -383,11 +383,18 @@ $('again').onclick = () => { scrollTo(0, 0); location.href = './'; };
 async function intro() {
   const h = $('h'), root = document.documentElement;
   let hurry = false;
+  // browsers stay silent until the first click, so the film waits for one
+  const centre = () => { const y = innerHeight / 2 - h.getBoundingClientRect().top - h.offsetHeight / 2; h.style.transform = `translateY(${y}px)`; return y; };
+  h.innerHTML = '<span class="begin">Click to begin</span>';
+  centre();
+  await new Promise((ok) => { for (const k of ['click', 'keydown']) addEventListener(k, ok, { once: true }); });
+  startAudio();
+  h.style.transform = ''; h.innerHTML = '';
+  await wait(500);
   $('pick').addEventListener('pointerdown', () => { hurry = true; }, { once: true });
   const pause = (ms) => hurry ? 0 : wait(ms);
   h.innerHTML = `<span class="film">You are five years old.</span><br><span id="typed">&nbsp;</span>`;
-  const y = innerHeight / 2 - h.getBoundingClientRect().top - h.offsetHeight / 2;
-  h.style.transform = `translateY(${y}px)`;
+  const y = centre();
   await pause(900);
   h.firstChild.classList.add('on');
   await pause(950);
@@ -405,6 +412,7 @@ async function intro() {
   h.style.transform = '';
   h.animate([{ transform: `translateY(${y}px)` }, { transform: 'none' }], { duration: calm ? 1 : 1100, easing: 'cubic-bezier(.6,0,.15,1)' });
   root.classList.remove('intro');
+  if (!done) cue('dreaming', .7, 2);
   if (!calm) order.forEach((t, i) => t.el.animate([{ opacity: 0, transform: 'scale(1.9) rotate(20deg)' }, { opacity: 1, transform: 'none' }],
     { duration: 380, delay: 500 + (i * 41 % order.length) * 6, easing: 'cubic-bezier(.2,.9,.3,1.2)', fill: 'backwards' }));
   await wait(1200);
@@ -484,9 +492,9 @@ function guide() {
 }
 addEventListener('scroll', () => { reelsMove(); guide(); }, { passive: true });
 
-// music: one cue per act, crossfaded. It starts on the first click, as browsers only allow sound after one.
+// music: one cue per act, crossfaded
 const CUES = {};
-let audio, master, muted = false, cueNow = 'dreaming', cueLoud = .7;
+let audio, master, muted = false, cueNow = '', cueLoud = 0;
 function makeCue(name) {
   const el = new Audio(`music/${name}.mp3`);
   el.loop = true;
@@ -520,16 +528,18 @@ function cue(name, loud = .7, secs = 2, rate = 1) {
   fade(c, loud, same ? .8 : secs);
 }
 const replay = () => !muted && CUES[cueNow]?.el.play().catch(() => {});
-addEventListener('click', () => {
+function startAudio() {
   if (audio) return;
   audio = new AudioContext();
+  audio.resume();
   master = audio.createGain();
   master.connect(audio.destination);
   ['dreaming', 'foreign', 'serious', 'hope', 'glory', 'poet'].forEach(makeCue);
-  // phones only let a player start later if a click has touched it once
-  for (const [n, c] of Object.entries(CUES)) if (n !== cueNow) c.el.play().then(() => cueNow !== n && c.el.pause()).catch(() => {});
-  if (CUES[cueNow]) { replay(); fade(CUES[cueNow], cueLoud, 3); }
-}, true);
+  // phones only let a player start later if it was touched during a click
+  for (const c of Object.values(CUES)) { c.el.play().catch(() => {}); c.el.pause(); }
+  if (CUES[cueNow]) { replay(); fade(CUES[cueNow], cueLoud, 2); }
+}
+addEventListener('click', startAudio, true);
 $('sound').onclick = (e) => {
   e.stopPropagation();
   muted = !muted;
