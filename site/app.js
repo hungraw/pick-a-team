@@ -103,6 +103,9 @@ function next(label, fn) {
 }
 const asked = (label) => new Promise((r) => next(label, () => { next(); r(); }));
 const times = (n) => n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`;
+const the = (t) => t.lg === 'MLS' ? t.n : `The ${t.n}`;
+// the inner voice: one line if you picked Dallas, one if your team is still up, one if it has gone
+const voice = (ours, up, out) => mine === dallas ? ours : mine.el.className === 'gone' ? out : up;
 const HELLO = 'You are five years old.<br>Pick a <i>team</i>.';
 
 function pick(t) {
@@ -110,7 +113,7 @@ function pick(t) {
   for (const x of TEAMS) x.el.className = x === t ? 'mine' : 'dim';
   const n = t.four.length;
   if (t === dallas) say('You picked the Dallas <i>Cowboys</i>.', 'America’s Team. What could go wrong?', 'It has a star on it. This is the one.');
-  else say(n ? `The ${t.n} reached the last four <i>${times(n)}</i>.` : `The ${t.n} <i>never</i> reached the last four.`,
+  else say(n ? `${the(t)} reached the last four <i>${times(n)}</i>.` : `${the(t)} <i>never</i> reached the last four.`,
     `Since ${t.from_ > (t.lg === 'MLS' ? 2003 : 2000) ? `joining in ${t.from_}` : '2000'}. The last four is the round before the final.`,
     n > 5 ? 'So this is what happy feels like.' : n > 2 ? 'Not every year. But you remember each one.' : n ? 'You will tell everyone about it forever.' : 'Sad. But somehow, not the saddest.');
   next('Find the worst pick', losers);
@@ -142,7 +145,8 @@ async function losers() {
   if (await remove(order.filter((t) => !t.won))) return;
   await asked('Next');
   const good = order.filter((t) => t.won);
-  say(`${good.length} winning teams <i>left</i>.`, '', 'And we are one of them. See? I knew we were good.');
+  say(`${good.length} winning teams <i>left</i>.`, '', voice('And we are one of them. See? I knew we were good.',
+    `${the(mine)} are still here. See? You knew they were good.`, `${the(mine)} are gone. Honestly, you got off easy.`));
   await regroup(good, 110);
   if (done) return;
   next('Keep going', reached);
@@ -150,14 +154,15 @@ async function losers() {
 
 async function reached() {
   next();
-  say('Goodbye, every team that reached the last <i>four</i>.', 'Just once since 2000 is enough to leave.', 'We will go any second now.');
+  say('Goodbye, every team that reached the last <i>four</i>.', 'Just once since 2000 is enough to leave.', voice('We will go any second now.',
+    mine.four.length ? 'Yours goes too. This is the good way to leave.' : 'Yours will go any second now.', 'Yours is gone already. Keep watching.'));
   await wait(1600);
   const go = left.filter((t) => t.four.length).sort((a, b) => b.four.length - a.four.length);
   if (await remove(go.slice(0, -14))) return;
-  say(null, null, 'Any second now.');
+  say(null, null, voice('Any second now.', 'Any second now.', 'Look who is still on the wall.'));
   if (await remove(go.slice(-14))) return;
   await asked('Next');
-  say('Three teams <i>left</i>.', 'They win more than they lose. They never reached the last four.', 'Wait. Why are we still here?');
+  say('Three teams <i>left</i>.', 'They win more than they lose. They never reached the last four.', voice('Wait. Why are we still here?', 'Wait. Why is yours still here?', 'Yours got out. Look who did not.'));
   await regroup([byName('Nashville SC'), dallas, byName('Charlotte FC')], innerWidth < 760 ? 92 : 170, 1400);
   if (done) return;
   wall.classList.add('three');
@@ -167,7 +172,7 @@ async function reached() {
   note(byName('Charlotte FC'), 'First season: 2022. Even younger.', 'b');
   await wait(2600);
   if (done) return;
-  say(null, null, 'They just got here. How long have we been waiting?');
+  say(null, null, voice('They just got here. How long have we been waiting?', 'Yours just got here. One has waited since 2000.', 'Two just got here. One has waited since 2000.'));
   next('Oh no', async () => {
     next();
     document.querySelectorAll('.note').forEach((n) => n.remove());
@@ -193,7 +198,7 @@ function finish() {
   dallas.el.firstChild.src = 'cowboys.webp';
   dallas.el.style.setProperty('--t', '0deg');
   regroup([dallas], Math.min(wall.clientWidth, wall.clientHeight) * .86, 1300);
-  say('The worst pick is the Dallas <i>Cowboys</i>.', '26 seasons, more wins than losses, never in the last four. No other team of 154 can say that.', 'I was five. I liked the star.');
+  say('The worst pick is the Dallas <i>Cowboys</i>.', '26 seasons, more wins than losses, never in the last four. No other team of 154 can say that.', mine === dallas ? 'I was five. I liked the star.' : 'Good thing you did not pick the star.');
   buildLife();
   $('life').hidden = false;
   next('Live it year by year', () => $('life').scrollIntoView());
@@ -206,14 +211,12 @@ async function intro() {
   let hurry = false;
   $('pick').addEventListener('pointerdown', () => { hurry = true; }, { once: true });
   const pause = (ms) => hurry ? 0 : wait(ms);
-  h.innerHTML = '<span class="glitch" data-t="You are five years old.">You are five years old.</span><br><span id="typed">&nbsp;</span>';
+  h.innerHTML = '<span class="glitch">You are five years old.</span><br><span id="typed">&nbsp;</span>';
   const y = innerHeight / 2 - h.getBoundingClientRect().top - h.offsetHeight / 2;
   h.style.transform = `translateY(${y}px)`;
-  h.firstChild.style.visibility = 'hidden';
   await pause(900);
-  h.firstChild.style.visibility = '';
   h.firstChild.classList.add('on');
-  await pause(2400);
+  await pause(1500);
   const typed = $('typed');
   typed.className = 'caret'; typed.innerHTML = '&#8203;';
   await pause(500);
@@ -252,6 +255,7 @@ function chart(s, big) {
   return `<svg viewBox="0 0 3600 100" preserveAspectRatio="none" role="img" aria-label="Chance of winning during the game"><path class="m" d="M0 50H3600"/><g class="draw"><path class="w" d="M${calmPart.map(at).join('L')}"/><path class="${end ? 'd' : 'w'}" d="M${fall.map(at).join('L')}L3600 ${end}"/></g></svg>`;
 }
 function buildLife() {
+  if (mine !== dallas) $('lifeh').innerHTML = 'Here is the life you just <i>escaped</i>.';
   const other = mine === dallas ? eagles : mine;
   $('vs').textContent = mine === dallas ? 'On the right: every year the hated Eagles reached the last four.'
     : other.four.length ? `On the right: every year your ${other.n} reached the last four.` : '';
